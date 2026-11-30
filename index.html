@@ -19,6 +19,11 @@
 <nav class="chips" id="chips" aria-label="Etapy"></nav>
 <div class="mapwrap">
   <div id="map" aria-label="Mapa trasy"></div>
+  <fieldset class="poitoggle" id="poitoggle" hidden>
+    <legend>Zobrazit u trasy</legend>
+    <label><input type="checkbox" id="showFuel"><i class="dot fuel"></i>Benzinky</label>
+    <label><input type="checkbox" id="showShop"><i class="dot shop"></i>Potraviny</label>
+  </fieldset>
   <div class="mapbtns">
     <button id="gpsbtn" class="pill" aria-pressed="false">Moje poloha</button>
     <button id="followbtn" class="pill" aria-pressed="true" hidden>Sledovat</button>
@@ -32,6 +37,7 @@
 </main>
 <footer class="note">
   <p>Trasa z GPX z Mapy.com. Popisy jsou orientační; otevírací doby, vstupenky a hraniční režim v Gibraltaru si ověř. Rozdělení na 5 dní je návrh.</p>
+  <p id="osmnote"></p>
   <p>GPS běží jen při otevřené aplikaci. Na navigaci používej Mapy.com s offline mapou. Stáhnout: <a href="data/andalusie-trasa-a-zajimavosti.gpx">GPX s body</a>.</p>
 </footer>
 <script src="vendor/leaflet/leaflet.js"></script>
