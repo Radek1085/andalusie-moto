@@ -1,0 +1,652 @@
+[
+ {
+  "n": "Ojén",
+  "c": "vesnice",
+  "lat": 36.565,
+  "lon": -4.856,
+  "km": 51,
+  "off": 0.5,
+  "d": "Bílá horská vesnice nad Marbellou. Silnice A-355 sem klesá z vnitrozemí a pak se točí dolů k pobřeží.",
+  "t": "Krátká kávová zastávka před sjezdem do Marbelly.",
+  "w": [
+   [
+    "EN",
+    "https://en.wikipedia.org/wiki/Oj%C3%A9n"
+   ]
+  ],
+  "ex": [
+   [
+    "andalucia.org",
+    "https://www.andalucia.org/en/ojen"
+   ]
+  ]
+ },
+ {
+  "n": "Marbella – staré město",
+  "c": "město",
+  "lat": 36.5101,
+  "lon": -4.8826,
+  "km": 58,
+  "off": 0.7,
+  "d": "Uličky s květinami kolem Plaza de los Naranjos. Turistické, ale staré centrum je opravdu hezké a od silnice je to kousek.",
+  "t": "V únoru tu bývá klid. Dlouho se nezdržuj, nejlepší úsek dne tě teprve čeká.",
+  "w": [
+   [
+    "EN",
+    "https://en.wikipedia.org/wiki/Marbella"
+   ]
+  ],
+  "ex": [
+   [
+    "andalucia.org",
+    "https://www.andalucia.org/en/marbella"
+   ],
+   [
+    "Wikivoyage",
+    "https://en.wikivoyage.org/wiki/Marbella"
+   ]
+  ]
+ },
+ {
+  "n": "Silnice A-397 San Pedro – Ronda",
+  "c": "silnice",
+  "lat": 36.6,
+  "lon": -5.07,
+  "km": 90,
+  "off": 0.2,
+  "d": "Jedna z nejznámějších motorkářských silnic v Andalusii. Asi 50 km zatáček ze zhruba 50 m n. m. až přes 1 100 m, s výhledy zpátky na moře.",
+  "t": "V únoru ráno počítej se zimou a vlhkem ve stínu nahoře. O víkendech tu jezdí hodně motorkářů a cyklistů.",
+  "w": [
+   [
+    "EN – Serranía de Ronda",
+    "https://en.wikipedia.org/wiki/Serran%C3%ADa_de_Ronda"
+   ]
+  ],
+  "ex": []
+ },
+ {
+  "n": "Setenil de las Bodegas",
+  "c": "vesnice",
+  "lat": 36.8625,
+  "lon": -5.181,
+  "km": 135,
+  "off": 0.1,
+  "d": "Domy postavené přímo pod převislou skálou nad říčkou. Nejznámější jsou ulice Cuevas del Sol a Cuevas de la Sombra.",
+  "t": "Trasa jde přímo přes vesnici. Ulice jsou úzké, motorku nech na kraji.",
+  "w": [
+   [
+    "EN",
+    "https://en.wikipedia.org/wiki/Setenil_de_las_Bodegas"
+   ]
+  ],
+  "ex": [
+   [
+    "andalucia.org",
+    "https://www.andalucia.org/en/setenil-de-las-bodegas"
+   ]
+  ]
+ },
+ {
+  "n": "Zahara de la Sierra",
+  "c": "vesnice",
+  "lat": 36.8397,
+  "lon": -5.3911,
+  "km": 166,
+  "off": 0.7,
+  "d": "Bílá vesnice pod hradní věží, pod ní tyrkysová přehrada. Brána do přírodního parku Sierra de Grazalema.",
+  "t": "Odbočka: silnice přes průsmyk Puerto de las Palomas do Grazalemy (asi 6 km od trasy) patří k nejhezčím v okolí, nahoře ale může být v únoru led.",
+  "w": [
+   [
+    "EN",
+    "https://en.wikipedia.org/wiki/Zahara_de_la_Sierra"
+   ]
+  ],
+  "ex": [
+   [
+    "andalucia.org",
+    "https://www.andalucia.org/en/zahara-de-la-sierra"
+   ]
+  ]
+ },
+ {
+  "n": "Arcos de la Frontera",
+  "c": "město",
+  "lat": 36.7506,
+  "lon": -5.8061,
+  "km": 214,
+  "off": 0.3,
+  "d": "Bílé město na hraně útesu nad řekou Guadalete. Z vyhlídky u Plaza del Cabildo je výhled do roviny pod skálou.",
+  "t": "Staré centrum je strmé a úzké. Parkuj dole a vyjdi pěšky.",
+  "w": [
+   [
+    "EN",
+    "https://en.wikipedia.org/wiki/Arcos_de_la_Frontera"
+   ]
+  ],
+  "ex": [
+   [
+    "andalucia.org",
+    "https://www.andalucia.org/en/arcos-de-la-frontera"
+   ]
+  ]
+ },
+ {
+  "n": "Medina Sidonia",
+  "c": "město",
+  "lat": 36.4566,
+  "lon": -5.9268,
+  "km": 257,
+  "off": 1.8,
+  "d": "Staré městečko na kopci s výhledem do krajiny provincie Cádiz. Turisté sem jezdí málo.",
+  "t": "Místní specialita jsou alfajores, sladké pečivo s mandlemi a medem.",
+  "w": [
+   [
+    "EN",
+    "https://en.wikipedia.org/wiki/Medina-Sidonia"
+   ]
+  ],
+  "ex": [
+   [
+    "andalucia.org",
+    "https://www.andalucia.org/en/medina-sidonia"
+   ]
+  ]
+ },
+ {
+  "n": "Vejer de la Frontera",
+  "c": "město",
+  "lat": 36.2523,
+  "lon": -5.9662,
+  "km": 280,
+  "off": 1,
+  "d": "Jedno z nejhezčích bílých měst v Andalusii, na kopci kousek od Atlantiku. Bludiště uliček, hradby a náměstí s fontánou z kachlí.",
+  "t": "Dobré místo na přespání mezi vnitrozemím a Tarifou.",
+  "w": [
+   [
+    "EN",
+    "https://en.wikipedia.org/wiki/Vejer_de_la_Frontera"
+   ]
+  ],
+  "ex": [
+   [
+    "andalucia.org",
+    "https://www.andalucia.org/en/vejer-de-la-frontera"
+   ]
+  ]
+ },
+ {
+  "n": "Bolonia – Baelo Claudia",
+  "c": "odbočka",
+  "lat": 36.0891,
+  "lon": -5.774,
+  "km": 313,
+  "off": 6.2,
+  "d": "Ruiny římského města přímo u pláže, s továrnami na rybí omáčku garum. Vedle je velká písečná duna.",
+  "t": "Asi 6 km od trasy, slepá silnice k moři. Za tu odbočku to stojí.",
+  "w": [
+   [
+    "EN",
+    "https://en.wikipedia.org/wiki/Baelo_Claudia"
+   ]
+  ],
+  "ex": []
+ },
+ {
+  "n": "Tarifa",
+  "c": "město",
+  "lat": 36.0136,
+  "lon": -5.6045,
+  "km": 328,
+  "off": 0.1,
+  "d": "Nejjižnější město pevninské Evropy. Hrad Guzmána el Bueno, staré město v hradbách a ostrov Las Palomas, kde se stýká Atlantik se Středozemním mořem.",
+  "t": "Bývá tu silný vítr. Odsud jezdí trajekty do Tangeru, motorka na ně ale potřebuje papíry a pojištění pro Maroko.",
+  "w": [
+   [
+    "EN",
+    "https://en.wikipedia.org/wiki/Tarifa"
+   ]
+  ],
+  "ex": [
+   [
+    "andalucia.org",
+    "https://www.andalucia.org/en/tarifa"
+   ],
+   [
+    "Wikivoyage",
+    "https://en.wikivoyage.org/wiki/Tarifa"
+   ]
+  ]
+ },
+ {
+  "n": "Vyhlídka na Gibraltarskou úžinu",
+  "c": "výhled",
+  "lat": 36.07,
+  "lon": -5.53,
+  "km": 340,
+  "off": 0.1,
+  "d": "Silnice N-340 mezi Tarifou a Algecirasem vyjíždí nad úžinu. Za jasného dne vidíš marocké hory přes moře, v nejužším místě je to asi 14 km.",
+  "t": "Na vrcholu je odstavná plocha s vyhlídkou. Bývá tu silný boční vítr.",
+  "w": [
+   [
+    "EN – Gibraltarský průliv",
+    "https://en.wikipedia.org/wiki/Strait_of_Gibraltar"
+   ]
+  ],
+  "ex": []
+ },
+ {
+  "n": "San Roque",
+  "c": "město",
+  "lat": 36.2107,
+  "lon": -5.3846,
+  "km": 381,
+  "off": 0.3,
+  "d": "Městečko na kopci nad zálivem, založené Španěly, kteří odešli z Gibraltaru po jeho obsazení v roce 1704. Turisté sem skoro nejezdí.",
+  "t": "Pěkný výhled na skálu Gibraltaru bez davů.",
+  "w": [
+   [
+    "EN",
+    "https://en.wikipedia.org/wiki/San_Roque,_Spain"
+   ]
+  ],
+  "ex": [
+   [
+    "andalucia.org",
+    "https://www.andalucia.org/en/san-roque"
+   ]
+  ]
+ },
+ {
+  "n": "Gibraltar",
+  "c": "odbočka",
+  "lat": 36.144,
+  "lon": -5.353,
+  "km": 396,
+  "off": 3.5,
+  "d": "Britské zámořské území se skálou vysokou přes 400 m a známými makaky. Trasa vede kolem zálivu, k hranici se přiblíží asi na 3 km.",
+  "t": "Vezmi doklad. Režim na hranici se mění podle dohody EU–UK, před cestou si ověř aktuální stav a fronty.",
+  "w": [
+   [
+    "EN",
+    "https://en.wikipedia.org/wiki/Gibraltar"
+   ]
+  ],
+  "ex": [
+   [
+    "Wikivoyage",
+    "https://en.wikivoyage.org/wiki/Gibraltar"
+   ]
+  ]
+ },
+ {
+  "n": "Castellar de la Frontera",
+  "c": "odbočka",
+  "lat": 36.3187,
+  "lon": -5.4553,
+  "km": 416,
+  "off": 4.3,
+  "d": "Stará vesnice postavená celá uvnitř hradeb maurského hradu, uprostřed korkových lesů.",
+  "t": "Asi 4 km od trasy, klikatá silnice nahoru.",
+  "w": [
+   [
+    "EN",
+    "https://en.wikipedia.org/wiki/Castellar_de_la_Frontera"
+   ]
+  ],
+  "ex": [
+   [
+    "andalucia.org",
+    "https://www.andalucia.org/en/castellar-de-la-frontera"
+   ]
+  ]
+ },
+ {
+  "n": "Jimena de la Frontera",
+  "c": "vesnice",
+  "lat": 36.4357,
+  "lon": -5.4527,
+  "km": 436,
+  "off": 0.8,
+  "d": "Bílá vesnice s hradem na okraji přírodního parku Los Alcornocales, jednoho z největších korkových lesů v Evropě.",
+  "t": "Ve všední den tu skoro nikdo není.",
+  "w": [
+   [
+    "EN",
+    "https://en.wikipedia.org/wiki/Jimena_de_la_Frontera"
+   ]
+  ],
+  "ex": [
+   [
+    "andalucia.org",
+    "https://www.andalucia.org/en/jimena-de-la-frontera"
+   ]
+  ]
+ },
+ {
+  "n": "Gaucín",
+  "c": "vesnice",
+  "lat": 36.5186,
+  "lon": -5.3183,
+  "km": 456,
+  "off": 0.2,
+  "d": "Vesnice na hřebeni nad údolím Genal. Z hradu Castillo del Águila je za jasna vidět Gibraltar a pobřeží Afriky.",
+  "t": "Odtud začíná krásný úsek údolím Genal do Rondy.",
+  "w": [
+   [
+    "EN",
+    "https://en.wikipedia.org/wiki/Gauc%C3%ADn"
+   ]
+  ],
+  "ex": [
+   [
+    "andalucia.org",
+    "https://www.andalucia.org/en/gaucin"
+   ]
+  ]
+ },
+ {
+  "n": "Údolí Genal (A-369)",
+  "c": "silnice",
+  "lat": 36.61,
+  "lon": -5.27,
+  "km": 469,
+  "off": 0.1,
+  "d": "Silnice po hřebenech nad údolím s kaštanovými lesy a malými bílými vesnicemi jako Algatocín nebo Benadalid. Klidnější a méně známá než A-397.",
+  "t": "Povrch je místy horší, jeď opatrně.",
+  "w": [
+   [
+    "ES",
+    "https://es.wikipedia.org/wiki/Valle_del_Genal"
+   ]
+  ],
+  "ex": []
+ },
+ {
+  "n": "Ronda – Puente Nuevo",
+  "c": "město",
+  "lat": 36.7406,
+  "lon": -5.1661,
+  "km": 494,
+  "off": 1.6,
+  "d": "Město na skále rozdělené soutěskou El Tajo hlubokou zhruba 100 m. Přes ni vede kamenný most dokončený na konci 18. století. Je tu i jedna z nejstarších býčích arén ve Španělsku.",
+  "t": "Na trase jsi tu dvakrát (km 115 a 490). Hodí se na přespání.",
+  "w": [
+   [
+    "EN – Ronda",
+    "https://en.wikipedia.org/wiki/Ronda"
+   ],
+   [
+    "EN – Puente Nuevo",
+    "https://en.wikipedia.org/wiki/Puente_Nuevo"
+   ]
+  ],
+  "ex": [
+   [
+    "andalucia.org",
+    "https://www.andalucia.org/en/ronda"
+   ],
+   [
+    "Wikivoyage",
+    "https://en.wikivoyage.org/wiki/Ronda"
+   ]
+  ]
+ },
+ {
+  "n": "Caminito del Rey",
+  "c": "odbočka",
+  "lat": 36.938,
+  "lon": -4.793,
+  "km": 551,
+  "off": 2.8,
+  "d": "Lávka vedoucí po stěně soutěsky Desfiladero de los Gaitanes. Celý okruh zabere i s přístupem 3–4 hodiny.",
+  "t": "Vstupenky se kupují předem online. Obvykle je v pondělí zavřeno, ověř si to. Na den s Granadou je to moc, chtělo by to den navíc.",
+  "w": [
+   [
+    "EN",
+    "https://en.wikipedia.org/wiki/Caminito_del_Rey"
+   ]
+  ],
+  "ex": [
+   [
+    "Oficiální web a vstupenky",
+    "https://www.caminitodelrey.info/en/"
+   ]
+  ]
+ },
+ {
+  "n": "El Torcal de Antequera",
+  "c": "odbočka",
+  "lat": 36.953,
+  "lon": -4.545,
+  "km": 585,
+  "off": 2.6,
+  "d": "Krasová krajina z vápencových útvarů na náhorní plošině, součást památky UNESCO Antequera. Krátké značené okruhy od návštěvnického centra.",
+  "t": "Asi 3 km od trasy. Nahoře je přes 1 000 m a v únoru tam bývá zima a mlha.",
+  "w": [
+   [
+    "EN",
+    "https://en.wikipedia.org/wiki/El_Torcal_de_Antequera"
+   ]
+  ],
+  "ex": []
+ },
+ {
+  "n": "Alhama de Granada",
+  "c": "město",
+  "lat": 37.006,
+  "lon": -3.99,
+  "km": 657,
+  "off": 0.2,
+  "d": "Městečko na hraně soutěsky Tajo de Alhama, známé termálními prameny. Málo turistů, hezké staré centrum.",
+  "t": "Kousek před ním je nejvyšší bod trasy (asi 1 150 m).",
+  "w": [
+   [
+    "EN",
+    "https://en.wikipedia.org/wiki/Alhama_de_Granada"
+   ]
+  ],
+  "ex": [
+   [
+    "andalucia.org",
+    "https://www.andalucia.org/en/alhama-de-granada"
+   ]
+  ]
+ },
+ {
+  "n": "Granada – Alhambra",
+  "c": "město",
+  "lat": 37.1761,
+  "lon": -3.5881,
+  "km": 718,
+  "off": 1.3,
+  "d": "Palácový komplex nasrídských sultánů, nejznámější památka Andalusie. Naproti leží čtvrť Albaicín s vyhlídkou Mirador de San Nicolás.",
+  "t": "Vstupenky do Nasrídských paláců mají pevný čas a rychle se vyprodají. Kupuj je týdny předem a jen na oficiálním webu.",
+  "w": [
+   [
+    "EN",
+    "https://en.wikipedia.org/wiki/Alhambra"
+   ]
+  ],
+  "ex": [
+   [
+    "Oficiální vstupenky Alhambra",
+    "https://tickets.alhambra-patronato.es/en/"
+   ],
+   [
+    "andalucia.org – Granada",
+    "https://www.andalucia.org/en/granada"
+   ]
+  ]
+ },
+ {
+  "n": "Lanjarón",
+  "c": "město",
+  "lat": 36.92,
+  "lon": -3.48,
+  "km": 766,
+  "off": 0.2,
+  "d": "Lázeňské městečko známé minerální vodou, vstupní brána do Alpujarry na jižních svazích Sierra Nevady.",
+  "t": "Výše položené vesnice Alpujarry (Pampaneira, Capileira) jsou mimo trasu, v únoru tam může být sníh.",
+  "w": [
+   [
+    "EN",
+    "https://en.wikipedia.org/wiki/Lanjar%C3%B3n"
+   ]
+  ],
+  "ex": [
+   [
+    "andalucia.org",
+    "https://www.andalucia.org/en/lanjaron"
+   ]
+  ]
+ },
+ {
+  "n": "Órgiva",
+  "c": "město",
+  "lat": 36.8996,
+  "lon": -3.4244,
+  "km": 776,
+  "off": 0.3,
+  "d": "Hlavní městečko spodní Alpujarry, odtud se trasa stáčí k jihu a údolím řeky Guadalfeo sjíždí k moři.",
+  "t": "Dobré místo na oběd před sjezdem na pobřeží.",
+  "w": [
+   [
+    "EN",
+    "https://en.wikipedia.org/wiki/%C3%93rgiva"
+   ]
+  ],
+  "ex": [
+   [
+    "andalucia.org",
+    "https://www.andalucia.org/en/orgiva"
+   ]
+  ]
+ },
+ {
+  "n": "Salobreña",
+  "c": "město",
+  "lat": 36.7458,
+  "lon": -3.587,
+  "km": 807,
+  "off": 0.4,
+  "d": "Bílé město přilepené ke skále s maurským hradem na vrcholu, obklopené plantážemi a poli.",
+  "t": "Krátká zastávka. Z hradu je výhled na pobřeží.",
+  "w": [
+   [
+    "EN",
+    "https://en.wikipedia.org/wiki/Salobre%C3%B1a"
+   ]
+  ],
+  "ex": [
+   [
+    "andalucia.org",
+    "https://www.andalucia.org/en/salobrena"
+   ]
+  ]
+ },
+ {
+  "n": "Almuñécar",
+  "c": "město",
+  "lat": 36.7339,
+  "lon": -3.6907,
+  "km": 821,
+  "off": 0.9,
+  "d": "Jedno z nejstarších měst na pobřeží, založené Féničany. Hrad San Miguel a zbytky římského akvaduktu.",
+  "t": "Odtud na západ vede jeden z nejhezčích pobřežních úseků.",
+  "w": [
+   [
+    "EN",
+    "https://en.wikipedia.org/wiki/Almu%C3%B1%C3%A9car"
+   ]
+  ],
+  "ex": [
+   [
+    "andalucia.org",
+    "https://www.andalucia.org/en/almunecar"
+   ]
+  ]
+ },
+ {
+  "n": "Útesy Maro – Cerro Gordo",
+  "c": "silnice",
+  "lat": 36.745,
+  "lon": -3.8,
+  "km": 834,
+  "off": 0.3,
+  "d": "Chráněné pobřeží s útesy a zátokami mezi La Herradurou a Nerjou. Stará silnice N-340 se točí nad mořem.",
+  "t": "Jeď po staré N-340, ne po dálnici A-7.",
+  "w": [
+   [
+    "EN",
+    "https://en.wikipedia.org/wiki/Maro%E2%80%93Cerro_Gordo_Cliffs_Natural_Park"
+   ]
+  ],
+  "ex": [
+   [
+    "andalucia.org",
+    "https://www.andalucia.org/en/natural-spaces-acantilados-de-maro-cerro-gordo"
+   ]
+  ]
+ },
+ {
+  "n": "Nerja – Balcón de Europa",
+  "c": "město",
+  "lat": 36.7456,
+  "lon": -3.876,
+  "km": 842,
+  "off": 0.7,
+  "d": "Vyhlídková terasa nad mořem v centru Nerji. Kousek od města je Cueva de Nerja, velká krasová jeskyně objevená v roce 1959.",
+  "t": "Jeskyně je asi 3 km východně, přímo u trasy.",
+  "w": [
+   [
+    "EN",
+    "https://en.wikipedia.org/wiki/Nerja"
+   ]
+  ],
+  "ex": [
+   [
+    "andalucia.org",
+    "https://www.andalucia.org/en/nerja"
+   ]
+  ]
+ },
+ {
+  "n": "Montes de Málaga",
+  "c": "silnice",
+  "lat": 36.81,
+  "lon": -4.37,
+  "km": 920,
+  "off": 0.2,
+  "d": "Přírodní park nad Málagou. Stará silnice z Colmenaru vystoupá skoro na 900 m a pak se klikatí dolů do města s výhledem na moře.",
+  "t": "Poslední úsek celé trasy. Za šera tu bývají cyklisté a zvěř.",
+  "w": [
+   [
+    "EN",
+    "https://en.wikipedia.org/wiki/Montes_de_M%C3%A1laga"
+   ]
+  ],
+  "ex": []
+ },
+ {
+  "n": "Málaga – Alcazaba a Gibralfaro",
+  "c": "město",
+  "lat": 36.7213,
+  "lon": -4.4155,
+  "km": 939,
+  "off": 1,
+  "d": "Maurská pevnost z 11. století přímo nad centrem, pod ní římské divadlo. Nad Alcazabou stojí hrad Gibralfaro, odkud je nejlepší výhled na přístav a celé město.",
+  "t": "Ráno před odjezdem nebo poslední večer. Na Gibralfaro se dá vyjet, parkování je u hradu.",
+  "w": [
+   [
+    "EN",
+    "https://en.wikipedia.org/wiki/Alcazaba_of_M%C3%A1laga"
+   ]
+  ],
+  "ex": [
+   [
+    "andalucia.org",
+    "https://www.andalucia.org/en/malaga"
+   ]
+  ]
+ }
+]

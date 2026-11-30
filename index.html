@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#1f4f7a">
+<title>Andalusie na motorce</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<link rel="stylesheet" href="vendor/leaflet/leaflet.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <h1>Andalusie na motorce</h1>
+  <div class="stats" id="stats"></div>
+</header>
+<nav class="chips" id="chips" aria-label="Etapy"></nav>
+<div class="mapwrap">
+  <div id="map" aria-label="Mapa trasy"></div>
+  <div class="mapbtns">
+    <button id="gpsbtn" class="pill" aria-pressed="false">Moje poloha</button>
+    <button id="followbtn" class="pill" aria-pressed="true" hidden>Sledovat</button>
+  </div>
+</div>
+<section id="gpsbar" class="gpsbar" hidden aria-live="polite"></section>
+<div class="prof" id="profwrap" aria-label="Výškový profil"><svg id="prof"></svg></div>
+<main class="panel">
+  <section class="card" id="detail" aria-live="polite"></section>
+  <section class="list" id="list" aria-label="Zajímavosti podle etap"></section>
+</main>
+<footer class="note">
+  <p>Trasa z GPX z Mapy.com. Popisy jsou orientační; otevírací doby, vstupenky a hraniční režim v Gibraltaru si ověř. Rozdělení na 5 dní je návrh.</p>
+  <p>GPS běží jen při otevřené aplikaci. Na navigaci používej Mapy.com s offline mapou. Stáhnout: <a href="data/andalusie-trasa-a-zajimavosti.gpx">GPX s body</a>.</p>
+</footer>
+<script src="vendor/leaflet/leaflet.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
