@@ -1,0 +1,232 @@
+'use strict';
+(async () => {
+  const $ = id => document.getElementById(id);
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const fmt = (n, d = 0) => n.toLocaleString('cs', { minimumFractionDigits: d, maximumFractionDigits: d });
+
+  const [T, POIS] = await Promise.all([
+    fetch('data/route.json').then(r => r.json()),
+    fetch('data/pois.json').then(r => r.json())
+  ]); // T: [lat, lon, km, ele]
+
+  const STAGES = [
+    { a: 0, b: 115, n: 'Den 1', t: 'Málaga → Ronda', c: '#e2a21b' },
+    { a: 115, b: 280, n: 'Den 2', t: 'Ronda → Vejer', c: '#d2462d' },
+    { a: 280, b: 490, n: 'Den 3', t: 'Vejer → Tarifa → Ronda', c: '#2f9e8f' },
+    { a: 490, b: 720, n: 'Den 4', t: 'Ronda → Granada', c: '#8b5cc4' },
+    { a: 720, b: 946, n: 'Den 5', t: 'Granada → pobřeží → Málaga', c: '#3d7dd8' }
+  ];
+  const CAT = { 'město': '#d2462d', 'vesnice': '#e2a21b', 'silnice': '#2f9e8f', 'výhled': '#3d7dd8', 'odbočka': '#8b5cc4' };
+  const total = T[T.length - 1][2];
+  const maxE = Math.max(...T.map(t => t[3]));
+  const stageOf = km => STAGES.findIndex(s => km >= s.a && km < s.b);
+  $('stats').innerHTML = `<span><b>${Math.round(total)} km</b>okruh</span><span><b>5</b>dní (návrh)</span><span><b>${fmt(maxE)} m</b>nejvýš</span><span><b>${POIS.length}</b>zajímavostí</span>`;
+
+  /* ---------- map ---------- */
+  const topo = L.tileLayer('https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png', { maxZoom: 17, subdomains: 'abc', attribution: 'Mapa: © <a href="https://opentopomap.org">OpenTopoMap</a> (CC-BY-SA), data © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>' });
+  const osm = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>' });
+  const sat = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', { maxZoom: 18, attribution: 'Snímky © Esri, Maxar, Earthstar Geographics' });
+  const map = L.map('map', { layers: [topo], zoomControl: true, tap: false });
+  L.control.layers({ 'Turistická (reliéf)': topo, 'Silniční (OSM)': osm, 'Satelit': sat }, null, { position: 'topright' }).addTo(map);
+  L.control.scale({ imperial: false }).addTo(map);
+
+  const ll = t => [t[0], t[1]];
+  const fullBounds = L.latLngBounds(T.map(ll));
+  L.polyline(T.map(ll), { color: '#000', opacity: .45, weight: 8, interactive: false }).addTo(map);
+  const stageLines = STAGES.map(s => L.polyline(T.filter(t => t[2] >= s.a - .1 && t[2] <= s.b + .1).map(ll), { color: s.c, weight: 5, interactive: false }).addTo(map));
+  L.circleMarker(ll(T[0]), { radius: 7, color: '#fff', weight: 3, fillColor: '#18212b', fillOpacity: 1 }).bindTooltip('Start / cíl', { permanent: true, direction: 'bottom', offset: [0, 8] }).addTo(map);
+
+  const poiMarkers = POIS.map((p, i) => L.circleMarker([p.lat, p.lon], { radius: 8, color: '#fff', weight: 2.5, fillColor: CAT[p.c] || '#555', fillOpacity: 1 })
+    .bindTooltip(p.n, { direction: 'top', offset: [0, -8] })
+    .on('click', e => { L.DomEvent.stopPropagation(e); selectPoi(i, false); })
+    .addTo(map));
+  const selRing = L.circleMarker([0, 0], { radius: 15, color: '#d2462d', weight: 3, fill: false, interactive: false });
+  const selDot = L.circleMarker([0, 0], { radius: 6, color: '#fff', weight: 2, fillColor: '#d2462d', fillOpacity: 1, interactive: false });
+
+  map.on('click', e => {
+    const cp = map.latLngToContainerPoint(e.latlng);
+    let bi = -1, bd = 1e9;
+    for (let i = 0; i < T.length; i += 2) {
+      const p = map.latLngToContainerPoint(ll(T[i]));
+      const d = Math.hypot(p.x - cp.x, p.y - cp.y);
+      if (d < bd) { bd = d; bi = i; }
+    }
+    if (bd < 30) selectPt(bi, false);
+  });
+
+  /* ---------- geometry ---------- */
+  const R = 6371000, rad = x => x * Math.PI / 180;
+  const distM = (a, b, c, d) => { // fast equirectangular, metres
+    const x = rad(d - b) * Math.cos(rad((a + c) / 2)), y = rad(c - a);
+    return Math.hypot(x, y) * R;
+  };
+  const nearestIdx = (lat, lon, from = 0, to = T.length - 1) => {
+    let bi = from, bd = Infinity;
+    for (let i = from; i <= to; i++) { const d = distM(lat, lon, T[i][0], T[i][1]); if (d < bd) { bd = d; bi = i; } }
+    return [bi, bd];
+  };
+  const idxAtKm = km => { let lo = 0, hi = T.length - 1; while (lo < hi) { const m = (lo + hi) >> 1; if (T[m][2] < km) lo = m + 1; else hi = m; } return lo; };
+
+  /* ---------- profile ---------- */
+  const prof = $('prof'), pw = $('profwrap');
+  let selected = null, gpsKm = null;
+  function drawProf() {
+    const W = prof.clientWidth, H = prof.clientHeight; if (!W) return;
+    const top = 14, bot = 20, X = km => km / total * W, Y = e => top + (1 - e / (maxE * 1.05)) * (H - top - bot);
+    const step = Math.max(1, Math.floor(T.length / (W * 1.5)));
+    let line = '';
+    for (let i = 0; i < T.length; i += step) line += (line ? 'L' : 'M') + X(T[i][2]).toFixed(1) + ' ' + Y(T[i][3]).toFixed(1);
+    const area = line + `L${W} ${H - bot}L0 ${H - bot}Z`;
+    const st = STAGES.map((s, i) => `<rect x="${X(s.a)}" y="${H - bot}" width="${X(Math.min(s.b, total)) - X(s.a)}" height="4" fill="${s.c}"/><text x="${X(s.a) + 4}" y="${H - 5}" font-size="12" fill="currentColor" opacity=".7">${W > 520 ? s.n : i + 1}</text>` + (i ? `<line x1="${X(s.a)}" x2="${X(s.a)}" y1="${top}" y2="${H - bot}" stroke="currentColor" opacity=".4" stroke-dasharray="2 3"/>` : '')).join('');
+    let cur = '';
+    if (selected) {
+      const km = selected.type === 'poi' ? POIS[selected.i].km : T[selected.i][2];
+      cur += `<line x1="${X(km)}" x2="${X(km)}" y1="0" y2="${H - bot}" stroke="#d2462d" stroke-width="2"/>`;
+    }
+    if (gpsKm != null) cur += `<line x1="${X(gpsKm)}" x2="${X(gpsKm)}" y1="0" y2="${H - bot}" stroke="#1a73e8" stroke-width="3"/><circle cx="${X(gpsKm)}" cy="${Y(T[idxAtKm(gpsKm)][3])}" r="5" fill="#1a73e8" stroke="#fff" stroke-width="2"/>`;
+    prof.innerHTML = `<path d="${area}" fill="currentColor" fill-opacity=".18"/><path d="${line}" fill="none" stroke="currentColor" stroke-width="1.2"/>${st}${cur}<text x="${W - 6}" y="12" text-anchor="end" font-size="12" fill="currentColor" opacity=".7">${fmt(maxE)} m</text>`;
+  }
+  new ResizeObserver(drawProf).observe(pw);
+  let profDown = false;
+  const profPick = e => { const r = prof.getBoundingClientRect(); const km = Math.max(0, Math.min(total, (e.clientX - r.left) / r.width * total)); selectPt(idxAtKm(km), true); };
+  pw.addEventListener('pointerdown', e => { profDown = true; profPick(e); });
+  pw.addEventListener('pointermove', e => { if (profDown) profPick(e); });
+  addEventListener('pointerup', () => { profDown = false; });
+
+  /* ---------- detail ---------- */
+  const det = $('detail');
+  const mapsLinks = (lat, lon) => `<div class="links"><a href="https://mapy.com/cs/zakladni?x=${lon}&y=${lat}&z=15&source=coor&id=${lon}%2C${lat}" target="_blank" rel="noopener">Otevřít v Mapy.com</a><a href="https://www.google.com/maps/search/?api=1&query=${lat},${lon}" target="_blank" rel="noopener">Google Maps</a><a class="sv" href="https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=${lat},${lon}" target="_blank" rel="noopener">Street View</a></div>`;
+  const nearby = (km, skip, ahead) => POIS.map((p, i) => ({ p, i, d: p.km - km }))
+    .filter(o => o.i !== skip && (ahead ? o.d > 0.2 && o.d <= 80 : Math.abs(o.d) <= 40))
+    .sort((a, b) => ahead ? a.d - b.d : Math.abs(a.d) - Math.abs(b.d)).slice(0, 4);
+  const nearHTML = list => list.length ? `<ul class="near">${list.map(o => `<li><button data-poi="${o.i}"><span class="km">${o.d > 0 ? '+' : ''}${Math.round(o.d)} km</span><span>${esc(o.p.n)}</span></button></li>`).join('')}</ul>` : '<p class="meta">V okolí nic zapsaného.</p>';
+  function showSel(lat, lon, dot) {
+    selRing.setLatLng([lat, lon]).addTo(map);
+    if (dot) selDot.setLatLng([lat, lon]).addTo(map); else selDot.remove();
+  }
+  function selectPoi(i, center) {
+    selected = { type: 'poi', i };
+    const p = POIS[i], st = STAGES[stageOf(p.km)];
+    det.innerHTML = `<span class="tag" style="background:${CAT[p.c]};color:#fff">${esc(p.c)}</span><h2 style="margin-top:8px">${esc(p.n)}</h2>
+      <div class="meta"><span>km ${p.km} z ${Math.round(total)}</span><span>${st ? esc(st.n + ' · ' + st.t) : ''}</span><span>${p.off < 1 ? 'přímo na trase' : esc(fmt(p.off, 1)) + ' km od trasy'}</span></div>
+      <p style="margin:0">${esc(p.d)}</p><p class="tip">${esc(p.t)}</p>
+      <div class="links ext">${p.w.map(([l, u]) => `<a href="${esc(u)}" target="_blank" rel="noopener">Wikipedie (${esc(l)})</a>`).join('')}${p.ex.map(([l, u]) => `<a href="${esc(u)}" target="_blank" rel="noopener">${esc(l)}</a>`).join('')}</div>
+      ${mapsLinks(p.lat, p.lon)}
+      <h3 style="margin-top:18px">Poblíž na trase</h3>${nearHTML(nearby(p.km, i))}`;
+    showSel(p.lat, p.lon, false);
+    if (center) { followOff(); map.setView([p.lat, p.lon], Math.max(map.getZoom(), 12)); }
+    drawProf(); markList();
+  }
+  function selectPt(i, center) {
+    selected = { type: 'pt', i };
+    const t = T[i], km = t[2], st = STAGES[stageOf(km)];
+    det.innerHTML = `<span class="tag">bod trasy</span><div style="display:flex;gap:26px;flex-wrap:wrap;margin-top:10px"><div><div class="big">${Math.round(km)} km</div><div class="meta">od startu</div></div><div><div class="big">${fmt(t[3])} m</div><div class="meta">nad mořem</div></div><div><div class="big">${Math.round(total - km)} km</div><div class="meta">do cíle</div></div></div>
+      <div class="meta">${st ? `<span>${esc(st.n + ' · ' + st.t)}</span><span>do konce etapy ${Math.max(0, Math.round(Math.min(st.b, total) - km))} km</span>` : ''}</div>${mapsLinks(t[0], t[1])}
+      <h3 style="margin-top:18px">Zajímavosti v okolí (±40 km)</h3>${nearHTML(nearby(km, -1))}`;
+    showSel(t[0], t[1], true);
+    if (center && !map.getBounds().contains(ll(t))) { followOff(); map.panTo(ll(t)); }
+    drawProf(); markList();
+  }
+  document.addEventListener('click', e => {
+    const b = e.target.closest('[data-poi]');
+    if (b) { selectPoi(+b.dataset.poi, true); if (b.closest('#list')) document.querySelector('.mapwrap').scrollIntoView({ behavior: 'smooth' }); }
+  });
+
+  /* ---------- stages + list ---------- */
+  const chips = $('chips'); let stage = -1;
+  chips.innerHTML = `<button class="chip" data-s="-1" aria-pressed="true">Celá trasa</button>` + STAGES.map((s, i) => `<button class="chip" data-s="${i}" aria-pressed="false"><i style="background:${s.c}"></i>${s.n} · ${Math.round(Math.min(s.b, total) - s.a)} km</button>`).join('');
+  chips.addEventListener('click', e => { const b = e.target.closest('[data-s]'); if (b) setStage(+b.dataset.s); });
+  function setStage(i) {
+    stage = i;
+    chips.querySelectorAll('.chip').forEach(c => c.setAttribute('aria-pressed', String(+c.dataset.s === i)));
+    stageLines.forEach((l, j) => l.setStyle({ opacity: i < 0 || i === j ? 1 : .3 }));
+    followOff();
+    if (i < 0) map.fitBounds(fullBounds, { padding: [20, 20] });
+    else map.fitBounds(stageLines[i].getBounds(), { padding: [20, 20] });
+    renderList();
+  }
+  const list = $('list');
+  function renderList() {
+    list.innerHTML = STAGES.map((s, si) => {
+      if (stage >= 0 && si !== stage) return '';
+      const items = POIS.map((p, i) => ({ p, i })).filter(o => stageOf(o.p.km) === si);
+      return `<h3><i style="width:12px;height:12px;border-radius:50%;background:${s.c};display:inline-block"></i>${s.n}<span>${esc(s.t)} · ${Math.round(Math.min(s.b, total) - s.a)} km</span></h3>` +
+        items.map(o => `<button data-poi="${o.i}"><span class="km">km ${o.p.km}</span><span>${esc(o.p.n)}</span><span class="off">${o.p.off < 1 ? '' : esc(fmt(o.p.off, 1)) + ' km bokem'}</span></button>`).join('');
+    }).join('');
+    markList();
+  }
+  function markList() { list.querySelectorAll('[data-poi]').forEach(b => b.setAttribute('aria-current', String(!!selected && selected.type === 'poi' && +b.dataset.poi === selected.i))); }
+
+  /* ---------- GPS ---------- */
+  const gpsBtn = $('gpsbtn'), followBtn = $('followbtn'), bar = $('gpsbar');
+  let watchId = null, follow = true, wake = null, me = null, acc = null, lastIdx = null, firstFix = true;
+  function followOff() { follow = false; followBtn.setAttribute('aria-pressed', 'false'); }
+  map.on('dragstart', followOff);
+  followBtn.onclick = () => { follow = !follow; followBtn.setAttribute('aria-pressed', String(follow)); if (follow && me) map.panTo(me.getLatLng()); };
+  async function keepAwake() {
+    try { if ('wakeLock' in navigator && document.visibilityState === 'visible') wake = await navigator.wakeLock.request('screen'); } catch (e) { wake = null; }
+  }
+  document.addEventListener('visibilitychange', () => { if (watchId != null && document.visibilityState === 'visible') keepAwake(); });
+  function stopGps() {
+    if (watchId != null) navigator.geolocation.clearWatch(watchId);
+    watchId = null; gpsKm = null; lastIdx = null;
+    if (wake) { wake.release().catch(() => {}); wake = null; }
+    me && me.remove(); acc && acc.remove(); me = acc = null;
+    gpsBtn.setAttribute('aria-pressed', 'false'); gpsBtn.textContent = 'Moje poloha';
+    followBtn.hidden = true; bar.hidden = true; drawProf();
+  }
+  function startGps() {
+    if (!('geolocation' in navigator)) { bar.hidden = false; bar.innerHTML = '<div class="wide">Tento prohlížeč neumí zjistit polohu.</div>'; return; }
+    gpsBtn.setAttribute('aria-pressed', 'true'); gpsBtn.textContent = 'Vypnout polohu';
+    followBtn.hidden = false; follow = true; followBtn.setAttribute('aria-pressed', 'true'); firstFix = true;
+    bar.hidden = false; bar.innerHTML = '<div class="wide">Hledám GPS signál…</div>';
+    keepAwake();
+    watchId = navigator.geolocation.watchPosition(onPos, onErr, { enableHighAccuracy: true, maximumAge: 5000, timeout: 30000 });
+  }
+  gpsBtn.onclick = () => (watchId == null ? startGps() : stopGps());
+  function onErr(e) {
+    bar.hidden = false;
+    bar.innerHTML = `<div class="wide">${e.code === 1 ? 'Přístup k poloze je zakázaný. Povol ho v nastavení prohlížeče pro tuto stránku.' : 'Polohu se nedaří zjistit (' + esc(e.message || 'neznámá chyba') + '). Zkouším dál.'}</div>`;
+    if (e.code === 1) { watchId != null && navigator.geolocation.clearWatch(watchId); watchId = null; gpsBtn.setAttribute('aria-pressed', 'false'); gpsBtn.textContent = 'Moje poloha'; followBtn.hidden = true; }
+  }
+  function onPos(pos) {
+    const { latitude: lat, longitude: lon, accuracy, speed } = pos.coords;
+    if (!me) {
+      me = L.marker([lat, lon], { icon: L.divIcon({ className: '', html: '<div class="gpsdot"></div>', iconSize: [18, 18], iconAnchor: [9, 9] }), interactive: false, zIndexOffset: 1000 }).addTo(map);
+      acc = L.circle([lat, lon], { radius: accuracy, color: '#1a73e8', weight: 1, fillOpacity: .12, interactive: false }).addTo(map);
+    } else { me.setLatLng([lat, lon]); acc.setLatLng([lat, lon]).setRadius(accuracy); }
+    // snap: search near the last known position first (the loop passes Ronda twice)
+    let idx, off;
+    if (lastIdx != null) {
+      const from = idxAtKm(Math.max(0, T[lastIdx][2] - 15)), to = idxAtKm(Math.min(total, T[lastIdx][2] + 60));
+      [idx, off] = nearestIdx(lat, lon, from, to);
+      if (off > 1500) [idx, off] = nearestIdx(lat, lon);
+    } else [idx, off] = nearestIdx(lat, lon);
+    const km = T[idx][2];
+    const onRoute = off <= 1500;
+    if (onRoute) lastIdx = idx;
+    gpsKm = km;
+    const si = stageOf(km), st = STAGES[si];
+    const next = nearby(km, -1, true)[0];
+    const offTxt = off < 1000 ? fmt(Math.round(off / 10) * 10) + ' m' : fmt(off / 1000, 1) + ' km';
+    bar.innerHTML = `
+      <div><div class="v">${fmt(km, 1)} km</div><div class="l">${onRoute ? 'na trase' : 'nejbližší bod trasy'}</div></div>
+      <div><div class="v">${offTxt}</div><div class="l">od trasy</div></div>
+      <div><div class="v">${fmt(T[idx][3])} m</div><div class="l">nadmořská výška trasy</div></div>
+      ${st ? `<div><div class="v">${fmt(Math.max(0, Math.min(st.b, total) - km), 0)} km</div><div class="l">do konce: ${esc(st.n)}</div></div>` : ''}
+      <div><div class="v">${fmt(total - km, 0)} km</div><div class="l">do cíle</div></div>
+      ${speed != null && !isNaN(speed) ? `<div><div class="v">${fmt(speed * 3.6)} km/h</div><div class="l">rychlost</div></div>` : ''}
+      <div class="wide">${next ? `Další zajímavost: <button data-poi="${next.i}" style="all:unset;cursor:pointer;font-weight:700;text-decoration:underline">${esc(next.p.n)}</button> za ${fmt(next.d, 0)} km` : 'Žádná další zajímavost v příštích 80 km.'} · přesnost GPS ±${fmt(accuracy)} m</div>`;
+    if (follow) firstFix ? map.setView([lat, lon], Math.max(map.getZoom(), 13)) : map.panTo([lat, lon], { animate: true });
+    firstFix = false;
+    drawProf();
+  }
+
+  /* ---------- start ---------- */
+  setStage(-1);
+  renderList();
+  selectPoi(POIS.findIndex(p => p.n.startsWith('Ronda')), false);
+  map.fitBounds(fullBounds, { padding: [20, 20] });
+
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+})();
