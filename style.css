@@ -48,3 +48,10 @@ h1{font-size:clamp(26px,6vw,40px)}h2{font-size:24px}h3{font-size:19px}
 .leaflet-control-layers{font-size:15px}
 .leaflet-control-layers label{padding:6px 2px}
 .gpsdot{width:18px;height:18px;border-radius:50%;background:var(--gps);border:3px solid #fff;box-shadow:0 0 0 2px #1a73e866,0 2px 6px #0006}
+.poitoggle{position:absolute;left:54px;top:10px;z-index:500;margin:0;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);padding:4px 10px 6px;box-shadow:0 2px 8px #0004;display:flex;gap:2px 14px;flex-wrap:wrap;max-width:calc(100% - 120px)}
+.poitoggle legend{font-size:12px;color:var(--mut);padding:0 4px;float:left;width:100%}
+.poitoggle label{display:flex;align-items:center;gap:6px;min-height:36px;font-weight:600;font-size:15px;cursor:pointer}
+.poitoggle input{width:20px;height:20px;margin:0;accent-color:var(--ink)}
+.dot{display:inline-block;width:12px;height:12px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px #0005}
+.dot.fuel{background:#0f7b3f}.dot.shop{background:#c2185b}
+.osmpop b{font-size:15px}.osmpop .m{color:#555;font-size:13px}.osmpop a{font-weight:600;margin-right:10px}

@@ -3,6 +3,9 @@ name: Nasazení na GitHub Pages
 on:
   push:
     branches: [main]
+  workflow_run:
+    workflows: ["Aktualizace benzinek a obchodů"]
+    types: [completed]
   workflow_dispatch:
 
 permissions:
