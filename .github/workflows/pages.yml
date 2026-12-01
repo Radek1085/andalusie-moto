@@ -19,6 +19,8 @@ concurrency:
 
 jobs:
   deploy:
+    # po aktualizaci dat nasazovat jen tehdy, když se data opravdu stáhla
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
     runs-on: ubuntu-latest
     environment:
       name: github-pages

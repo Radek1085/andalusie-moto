@@ -2,13 +2,20 @@
 """Stáhne z OpenStreetMap (Overpass API) benzinky a obchody s potravinami
 podél trasy a uloží je do data/osm.json. Spouští ho workflow osm-data.yml."""
 import json, math, sys, time, urllib.parse, urllib.request
+import socket
+
+# GitHub runner občas nemá funkční IPv6 (Errno 101) -> používat jen IPv4
+_gai = socket.getaddrinfo
+socket.getaddrinfo = lambda host, port, family=0, *a, **k: _gai(host, port, socket.AF_INET, *a, **k)
 
 ROUTE = 'data/route.json'
 OUT = 'data/osm.json'
 FUEL_M = 2000   # benzinky do 2 km od trasy
 SHOP_M = 1000   # obchody do 1 km od trasy
 ENDPOINTS = ['https://overpass-api.de/api/interpreter',
+             'https://overpass.kumi.systems/api/interpreter',
              'https://overpass.private.coffee/api/interpreter']
+ROUNDS = 3  # celé kolo přes všechny servery se opakuje až 3x
 
 route = json.load(open(ROUTE))  # [lat, lon, km, ele]
 
@@ -33,19 +40,24 @@ query = f"""[out:json][timeout:240];
 out center tags;"""
 
 data = None
-for url in ENDPOINTS:
-    for attempt in range(3):
+for rnd in range(ROUNDS):
+    for url in ENDPOINTS:
         try:
             req = urllib.request.Request(url, data=urllib.parse.urlencode({'data': query}).encode(),
                                          headers={'User-Agent': 'andalusie-moto/1.0 (github.com/Radek1085/andalusie-moto)'})
             with urllib.request.urlopen(req, timeout=300) as r:
                 data = json.load(r)
+            if not data.get('elements'):
+                raise ValueError('prázdná odpověď ' + str(data.get('remark', ''))[:200])
+            print(f'OK: {url}', file=sys.stderr)
             break
         except Exception as e:
-            print(f'{url} pokus {attempt + 1}: {e}', file=sys.stderr)
-            time.sleep(20)
+            data = None
+            print(f'{url} kolo {rnd + 1}: {e}', file=sys.stderr)
+            time.sleep(15)
     if data:
         break
+    time.sleep(60 * (rnd + 1))
 if not data:
     sys.exit('Overpass API nedostupné')
 
