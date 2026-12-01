@@ -27,7 +27,7 @@
   const priceTxt = f => f && f.p95 ? ` · 95: <b>${eur(f.p95)}</b>` : '';
   const P95 = FUEL.map(f => f.p95).filter(Boolean).sort((a, b) => a - b);
   const q = p => P95[Math.floor((P95.length - 1) * p)];
-  const fuelColor = f => !f.p95 || !P95.length ? '#0f7b3f' : f.p95 <= q(1 / 3) ? '#0f7b3f' : f.p95 <= q(2 / 3) ? '#e0a100' : '#d2462d';
+  const fuelColor = f => !f.p95 || !P95.length ? '#0f7b3f' : f.p95 <= q(1 / 3) ? '#0f7b3f' : f.p95 <= q(2 / 3) ? '#f07c00' : '#d2462d';
   const cheapHTML = (km, cls) => { const c = cheapestAhead(km); return c ? `<${cls === 'wide' ? 'div class="wide"' : 'p class="meta"'}>Nejlevnější 95 v příštích 50 km: <b>${esc(c.n || 'bez názvu')}</b> ${eur(c.p95)} za ${kmTxt(c.km - km)}${cls === 'wide' ? navHTML(c.lat, c.lon, 'nav onbar') : ''}</${cls === 'wide' ? 'div' : 'p'}>` : ''; };
 
   const STAGES = [
@@ -262,9 +262,21 @@
         ${navHTML(x.lat, x.lon, 'nav small')}
         <div style="margin-top:6px"><a href="https://mapy.com/cs/zakladni?x=${x.lon}&y=${x.lat}&z=17&source=coor&id=${x.lon}%2C${x.lat}" target="_blank" rel="noopener">Mapy.com</a><a href="https://www.google.com/maps/search/?api=1&query=${x.lat},${x.lon}" target="_blank" rel="noopener">Google Maps</a></div></div>`;
     };
+    // čtvercová značka na canvasu (potraviny), aby se nepletla s kulatými benzinkami
+    L.Canvas.include({
+      _updateSquare(layer) {
+        if (!this._drawing || layer._empty()) return;
+        const p = layer._point, ctx = this._ctx, r = layer._radius;
+        this._layers[layer._leaflet_id] = layer;
+        ctx.beginPath(); ctx.rect(p.x - r, p.y - r, r * 2, r * 2);
+        this._fillStroke(ctx, layer);
+      }
+    });
+    const Square = L.CircleMarker.extend({ _updatePath() { this._renderer._updateSquare(this); } });
     const mk = (x, color, r) => L.circleMarker([x.lat, x.lon], { renderer: canvas, radius: r, color: '#fff', weight: 2, fillColor: color, fillOpacity: 1 }).bindPopup(() => pop(x));
-    const fuelLayer = L.layerGroup(FUEL.map(x => mk(x, fuelColor(x), 6)));
-    const shopLayer = L.layerGroup(OSM ? OSM.items.filter(x => x.t === 'shop').map(x => mk(x, '#c2185b', 5)) : []);
+    const mkShop = x => new Square([x.lat, x.lon], { renderer: canvas, radius: 4.5, color: '#4a3b00', weight: 1.5, fillColor: '#ffd23f', fillOpacity: 1 }).bindPopup(() => pop(x));
+    const fuelLayer = L.layerGroup(FUEL.map(x => L.circleMarker([x.lat, x.lon], { renderer: canvas, radius: 6, color: '#111', weight: 2, fillColor: fuelColor(x), fillOpacity: 1 }).bindPopup(() => pop(x))));
+    const shopLayer = L.layerGroup(OSM ? OSM.items.filter(x => x.t === 'shop').map(mkShop) : []);
     const box = $('poitoggle'); box.hidden = false;
     const bind = (id, layer, key) => {
       const cb = $(id);
@@ -278,7 +290,7 @@
     bind('showFuel', fuelLayer, 'showFuel');
     bind('showShop', shopLayer, 'showShop');
     const nShops = OSM ? OSM.items.filter(x => x.t === 'shop').length : 0;
-    $('osmnote').textContent = (PRICES ? `Benzinky a ceny paliv: MITECO (Geoportal de Gasolineras), ceny k ${PRICES.fecha}, ${FUEL.length} stanic do 2 km od trasy. Barva podle ceny 95: zelená nejlevnější třetina, žlutá střední, červená nejdražší. ` : '') +
+    $('osmnote').textContent = (PRICES ? `Benzinky a ceny paliv: MITECO (Geoportal de Gasolineras), ceny k ${PRICES.fecha}, ${FUEL.length} stanic do 2 km od trasy. Barva podle ceny 95: zelená nejlevnější třetina, oranžová střední, červená nejdražší; potraviny jsou žluté čtverečky. ` : '') +
       (OSM ? `Obchody${PRICES ? '' : ' a benzinky'}: OpenStreetMap, stav k ${OSM.generated} (${nShops} obchodů do 1 km od trasy). ` : '') + `Otevírací doby nemusí být aktuální, v únoru mají zvlášť menší obchody ve vesnicích kratší otevírací dobu a siestu.`;
   }
 
