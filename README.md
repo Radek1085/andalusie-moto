@@ -9,7 +9,7 @@ Po zveřejnění běží na adrese **https://radek1085.github.io/andalusie-moto/
 - Mapa se skutečným podkladem: turistická mapa s reliéfem (OpenTopoMap), silniční mapa (OpenStreetMap) a satelitní snímky (Esri). Přepínají se tlačítkem vrstev vpravo nahoře.
 - Trasa rozdělená na 5 navržených denních etap a výškový profil. Klepnutím na trasu nebo na profil uvidíš kilometr, výšku a zajímavosti v okolí.
 - **Benzinky a potraviny u trasy** (zaškrtávací políčka v mapě): data z OpenStreetMap, benzinky do 2 km a obchody do 1 km od trasy, s otevírací dobou, pokud je v OSM uvedená. Při zapnuté GPS i v detailu bodu se ukáže další benzinka na trase.
-- **Ceny paliv** u benzinek (Natural 95, 98, nafta) z oficiálních dat španělského ministerstva MITECO, aktualizované 4× denně. Barva benzinky podle ceny 95 (zelená nejlevnější třetina, žlutá, červená). V GPS liště další benzinka s cenou a nejlevnější 95 v příštích 50 km.
+- **Ceny paliv** u benzinek (Natural 95, 98, nafta) z oficiálních dat španělského ministerstva MITECO, aktualizované 4× denně. Barva benzinky podle ceny 95 (zelená nejlevnější třetina, oranžová, červená); potraviny jsou žluté čtverečky. V GPS liště další benzinka s cenou a nejlevnější 95 v příštích 50 km.
 - 30 zajímavostí s popisem, tipem a odkazy: Wikipedie, andalucia.org, Wikivoyage, oficiální vstupenky, Mapy.com, Google Maps, Street View.
 - **Moje poloha (GPS):** tvoje pozice na mapě, kilometr na trase, vzdálenost od trasy, kilometry do konce etapy a do cíle, nejbližší další zajímavost a rychlost. Když je GPS zapnutá, displej nezhasne.
 
