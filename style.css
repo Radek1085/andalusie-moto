@@ -1,3 +1,4 @@
+[hidden]{display:none!important}
 :root{color-scheme:light dark;
 --bg:light-dark(#f6f5f1,#0f1720);--ink:light-dark(#18212b,#e9edf1);--mut:light-dark(#5b6672,#9aa7b4);
 --card:light-dark(#fff,#16212c);--line:light-dark(#dcd9d0,#2a3744);--route:#e2a21b;--acc:#d2462d;--prof:light-dark(#e9e4d6,#233140);--gps:#1a73e8}
