@@ -4,7 +4,7 @@ on:
   push:
     branches: [main]
   workflow_run:
-    workflows: ["Aktualizace benzinek a obchodů"]
+    workflows: ["Aktualizace benzinek a obchodů", "Aktualizace cen paliv"]
     types: [completed]
   workflow_dispatch:
 
