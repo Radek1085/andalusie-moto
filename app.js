@@ -16,8 +16,19 @@
     fetch('data/pois.json').then(r => r.json())
   ]); // T: [lat, lon, km, ele]
   const OSM = await fetch('data/osm.json').then(r => r.ok ? r.json() : null).catch(() => null);
-  const FUEL = OSM ? OSM.items.filter(x => x.t === 'fuel') : [];
+  const PRICES = await fetch('data/fuel.json').then(r => r.ok ? r.json() : null).catch(() => null);
+  // benzinky: z dat ministerstva (s cenami), jinak z OpenStreetMap
+  const FUEL = PRICES && PRICES.stations.length
+    ? PRICES.stations.map(x => ({ ...x, t: 'fuel', b: '', s: '' }))
+    : (OSM ? OSM.items.filter(x => x.t === 'fuel') : []);
   const nextFuel = km => FUEL.find(f => f.km > km + 0.1);
+  const cheapestAhead = (km, range = 50) => FUEL.filter(f => f.p95 && f.km > km + 0.1 && f.km <= km + range).sort((a, b) => a.p95 - b.p95)[0];
+  const eur = v => v ? fmt(v, 3) + ' €' : '–';
+  const priceTxt = f => f && f.p95 ? ` · 95: <b>${eur(f.p95)}</b>` : '';
+  const P95 = FUEL.map(f => f.p95).filter(Boolean).sort((a, b) => a - b);
+  const q = p => P95[Math.floor((P95.length - 1) * p)];
+  const fuelColor = f => !f.p95 || !P95.length ? '#0f7b3f' : f.p95 <= q(1 / 3) ? '#0f7b3f' : f.p95 <= q(2 / 3) ? '#e0a100' : '#d2462d';
+  const cheapHTML = (km, cls) => { const c = cheapestAhead(km); return c ? `<${cls === 'wide' ? 'div class="wide"' : 'p class="meta"'}>Nejlevnější 95 v příštích 50 km: <b>${esc(c.n || 'bez názvu')}</b> ${eur(c.p95)} za ${kmTxt(c.km - km)}${cls === 'wide' ? navHTML(c.lat, c.lon, 'nav onbar') : ''}</${cls === 'wide' ? 'div' : 'p'}>` : ''; };
 
   const STAGES = [
     { a: 0, b: 115, n: 'Den 1', t: 'Málaga → Ronda', c: '#e2a21b' },
@@ -132,7 +143,7 @@
     const t = T[i], km = t[2], st = STAGES[stageOf(km)];
     det.innerHTML = `<span class="tag">bod trasy</span><div style="display:flex;gap:26px;flex-wrap:wrap;margin-top:10px"><div><div class="big">${Math.round(km)} km</div><div class="meta">od startu</div></div><div><div class="big">${fmt(t[3])} m</div><div class="meta">nad mořem</div></div><div><div class="big">${Math.round(total - km)} km</div><div class="meta">do cíle</div></div></div>
       <div class="meta">${st ? `<span>${esc(st.n + ' · ' + st.t)}</span><span>do konce etapy ${Math.max(0, Math.round(Math.min(st.b, total) - km))} km</span>` : ''}</div>${mapsLinks(t[0], t[1])}
-      ${(() => { const f = nextFuel(km); return f ? `<p class="meta">Další benzinka: <b>${esc(f.n || 'bez názvu')}</b> za ${kmTxt(f.km - km)}${f.off >= 0.3 ? ' (' + fmt(f.off, 1) + ' km od trasy)' : ''}</p>` : ''; })()}
+      ${(() => { const f = nextFuel(km); return f ? `<p class="meta">Další benzinka: <b>${esc(f.n || 'bez názvu')}</b> za ${kmTxt(f.km - km)}${f.off >= 0.3 ? ' (' + fmt(f.off, 1) + ' km od trasy)' : ''}${priceTxt(f)}</p>` : ''; })()}${cheapHTML(km, 'meta')}
       <h3 style="margin-top:18px">Zajímavosti v okolí (±40 km)</h3>${nearHTML(nearby(km, -1))}`;
     showSel(t[0], t[1], true);
     if (center && !map.getBounds().contains(ll(t))) { followOff(); map.panTo(ll(t)); }
@@ -229,14 +240,15 @@
       <div><div class="v">${fmt(total - km, 0)} km</div><div class="l">do cíle</div></div>
       ${speed != null && !isNaN(speed) ? `<div><div class="v">${fmt(speed * 3.6)} km/h</div><div class="l">rychlost</div></div>` : ''}
       <div class="wide">${next ? `Další zajímavost: <button data-poi="${next.i}" style="all:unset;cursor:pointer;font-weight:700;text-decoration:underline">${esc(next.p.n)}</button> za ${kmTxt(next.d)}` : 'Žádná další zajímavost v příštích 80 km.'} · přesnost GPS ±${fmt(accuracy)} m</div>
-      ${(() => { const f = nextFuel(km); return f ? `<div class="wide">Další benzinka: <b>${esc(f.n || 'bez názvu')}</b> za ${kmTxt(f.km - km)}${f.off >= 0.3 ? ' (' + fmt(f.off, 1) + ' km od trasy)' : ''}${navHTML(f.lat, f.lon, 'nav onbar')}</div>` : ''; })()}`;
+      ${(() => { const f = nextFuel(km); return f ? `<div class="wide">Další benzinka: <b>${esc(f.n || 'bez názvu')}</b> za ${kmTxt(f.km - km)}${f.off >= 0.3 ? ' (' + fmt(f.off, 1) + ' km od trasy)' : ''}${priceTxt(f)}${navHTML(f.lat, f.lon, 'nav onbar')}</div>` : ''; })()}
+      ${(() => { const c = cheapestAhead(km), f = nextFuel(km); return c && (!f || c.id !== f.id) ? cheapHTML(km, 'wide') : ''; })()}`;
     if (follow) firstFix ? map.setView([lat, lon], Math.max(map.getZoom(), 13)) : map.panTo([lat, lon], { animate: true });
     firstFix = false;
     drawProf();
   }
 
   /* ---------- benzinky a potraviny (OpenStreetMap) ---------- */
-  if (OSM && OSM.items.length) {
+  if ((OSM && OSM.items.length) || FUEL.length) {
     const SHOPT = { supermarket: 'supermarket', convenience: 'večerka', grocery: 'potraviny', greengrocer: 'zelenina a ovoce', bakery: 'pekárna' };
     const canvas = L.canvas({ padding: .5 });
     const pop = x => {
@@ -244,13 +256,15 @@
       const name = x.n || (x.t === 'fuel' ? 'Benzinka bez názvu' : 'Obchod bez názvu');
       return `<div class="osmpop"><b>${esc(name)}</b><div class="m">${esc(kind)}${x.b && x.b !== x.n ? ' · ' + esc(x.b) : ''}</div>
         <div class="m">km ${fmt(x.km, 0)} trasy · ${x.off < 0.1 ? 'přímo u trasy' : fmt(x.off, 1) + ' km od trasy'}</div>
+        ${x.a ? `<div class="m">${esc(x.a)}</div>` : ''}
         ${x.h ? `<div class="m">Otevřeno: ${esc(x.h)}</div>` : '<div class="m">Otevírací doba neuvedena</div>'}
+        ${x.p95 || x.p98 || x.pd ? `<div class="prices"><span>95<b>${eur(x.p95)}</b></span><span>98<b>${eur(x.p98)}</b></span><span>nafta<b>${eur(x.pd)}</b></span></div><div class="m">Ceny k ${esc(PRICES.fecha)}</div>` : ''}
         ${navHTML(x.lat, x.lon, 'nav small')}
         <div style="margin-top:6px"><a href="https://mapy.com/cs/zakladni?x=${x.lon}&y=${x.lat}&z=17&source=coor&id=${x.lon}%2C${x.lat}" target="_blank" rel="noopener">Mapy.com</a><a href="https://www.google.com/maps/search/?api=1&query=${x.lat},${x.lon}" target="_blank" rel="noopener">Google Maps</a></div></div>`;
     };
     const mk = (x, color, r) => L.circleMarker([x.lat, x.lon], { renderer: canvas, radius: r, color: '#fff', weight: 2, fillColor: color, fillOpacity: 1 }).bindPopup(() => pop(x));
-    const fuelLayer = L.layerGroup(FUEL.map(x => mk(x, '#0f7b3f', 6)));
-    const shopLayer = L.layerGroup(OSM.items.filter(x => x.t === 'shop').map(x => mk(x, '#c2185b', 5)));
+    const fuelLayer = L.layerGroup(FUEL.map(x => mk(x, fuelColor(x), 6)));
+    const shopLayer = L.layerGroup(OSM ? OSM.items.filter(x => x.t === 'shop').map(x => mk(x, '#c2185b', 5)) : []);
     const box = $('poitoggle'); box.hidden = false;
     const bind = (id, layer, key) => {
       const cb = $(id);
@@ -263,7 +277,9 @@
     };
     bind('showFuel', fuelLayer, 'showFuel');
     bind('showShop', shopLayer, 'showShop');
-    $('osmnote').textContent = `Benzinky a obchody: OpenStreetMap, stav k ${OSM.generated} (${FUEL.length} benzinek do 2 km a ${OSM.items.length - FUEL.length} obchodů do 1 km od trasy). Otevírací doby nemusí být aktuální, v únoru mají zvlášť menší obchody ve vesnicích kratší otevírací dobu a siestu.`;
+    const nShops = OSM ? OSM.items.filter(x => x.t === 'shop').length : 0;
+    $('osmnote').textContent = (PRICES ? `Benzinky a ceny paliv: MITECO (Geoportal de Gasolineras), ceny k ${PRICES.fecha}, ${FUEL.length} stanic do 2 km od trasy. Barva podle ceny 95: zelená nejlevnější třetina, žlutá střední, červená nejdražší. ` : '') +
+      (OSM ? `Obchody${PRICES ? '' : ' a benzinky'}: OpenStreetMap, stav k ${OSM.generated} (${nShops} obchodů do 1 km od trasy). ` : '') + `Otevírací doby nemusí být aktuální, v únoru mají zvlášť menší obchody ve vesnicích kratší otevírací dobu a siestu.`;
   }
 
   /* ---------- start ---------- */
