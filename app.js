@@ -3,6 +3,7 @@
   const $ = id => document.getElementById(id);
   const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const fmt = (n, d = 0) => n.toLocaleString('cs', { minimumFractionDigits: d, maximumFractionDigits: d });
+  const kmTxt = d => d < 1 ? fmt(Math.max(50, Math.round(d * 20) * 50)) + ' m' : fmt(d, 0) + ' km';
 
   const [T, POIS] = await Promise.all([
     fetch('data/route.json').then(r => r.json()),
@@ -125,7 +126,7 @@
     const t = T[i], km = t[2], st = STAGES[stageOf(km)];
     det.innerHTML = `<span class="tag">bod trasy</span><div style="display:flex;gap:26px;flex-wrap:wrap;margin-top:10px"><div><div class="big">${Math.round(km)} km</div><div class="meta">od startu</div></div><div><div class="big">${fmt(t[3])} m</div><div class="meta">nad mořem</div></div><div><div class="big">${Math.round(total - km)} km</div><div class="meta">do cíle</div></div></div>
       <div class="meta">${st ? `<span>${esc(st.n + ' · ' + st.t)}</span><span>do konce etapy ${Math.max(0, Math.round(Math.min(st.b, total) - km))} km</span>` : ''}</div>${mapsLinks(t[0], t[1])}
-      ${(() => { const f = nextFuel(km); return f ? `<p class="meta">Další benzinka: <b>${esc(f.n || 'bez názvu')}</b> za ${fmt(f.km - km, 0)} km${f.off >= 0.3 ? ' (' + fmt(f.off, 1) + ' km od trasy)' : ''}</p>` : ''; })()}
+      ${(() => { const f = nextFuel(km); return f ? `<p class="meta">Další benzinka: <b>${esc(f.n || 'bez názvu')}</b> za ${kmTxt(f.km - km)}${f.off >= 0.3 ? ' (' + fmt(f.off, 1) + ' km od trasy)' : ''}</p>` : ''; })()}
       <h3 style="margin-top:18px">Zajímavosti v okolí (±40 km)</h3>${nearHTML(nearby(km, -1))}`;
     showSel(t[0], t[1], true);
     if (center && !map.getBounds().contains(ll(t))) { followOff(); map.panTo(ll(t)); }
@@ -220,8 +221,8 @@
       ${st ? `<div><div class="v">${fmt(Math.max(0, Math.min(st.b, total) - km), 0)} km</div><div class="l">do konce: ${esc(st.n)}</div></div>` : ''}
       <div><div class="v">${fmt(total - km, 0)} km</div><div class="l">do cíle</div></div>
       ${speed != null && !isNaN(speed) ? `<div><div class="v">${fmt(speed * 3.6)} km/h</div><div class="l">rychlost</div></div>` : ''}
-      <div class="wide">${next ? `Další zajímavost: <button data-poi="${next.i}" style="all:unset;cursor:pointer;font-weight:700;text-decoration:underline">${esc(next.p.n)}</button> za ${fmt(next.d, 0)} km` : 'Žádná další zajímavost v příštích 80 km.'} · přesnost GPS ±${fmt(accuracy)} m</div>
-      ${(() => { const f = nextFuel(km); return f ? `<div class="wide">Další benzinka: <b>${esc(f.n || 'bez názvu')}</b> za ${fmt(f.km - km, 0)} km${f.off >= 0.3 ? ' (' + fmt(f.off, 1) + ' km od trasy)' : ''}</div>` : ''; })()}`;
+      <div class="wide">${next ? `Další zajímavost: <button data-poi="${next.i}" style="all:unset;cursor:pointer;font-weight:700;text-decoration:underline">${esc(next.p.n)}</button> za ${kmTxt(next.d)}` : 'Žádná další zajímavost v příštích 80 km.'} · přesnost GPS ±${fmt(accuracy)} m</div>
+      ${(() => { const f = nextFuel(km); return f ? `<div class="wide">Další benzinka: <b>${esc(f.n || 'bez názvu')}</b> za ${kmTxt(f.km - km)}${f.off >= 0.3 ? ' (' + fmt(f.off, 1) + ' km od trasy)' : ''}</div>` : ''; })()}`;
     if (follow) firstFix ? map.setView([lat, lon], Math.max(map.getZoom(), 13)) : map.panTo([lat, lon], { animate: true });
     firstFix = false;
     drawProf();
