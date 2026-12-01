@@ -56,3 +56,9 @@ h1{font-size:clamp(26px,6vw,40px)}h2{font-size:24px}h3{font-size:19px}
 .dot{display:inline-block;width:12px;height:12px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px #0005}
 .dot.fuel{background:#0f7b3f}.dot.shop{background:#c2185b}
 .osmpop b{font-size:15px}.osmpop .m{color:#555;font-size:13px}.osmpop a{font-weight:600;margin-right:10px}
+.nav{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:14px}
+.nav span{font-weight:600;margin-right:2px}
+.navbtn{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:22px;background:#1a73e8;color:#fff!important;font-weight:700;text-decoration:none}
+.nav.small{margin-top:8px;gap:6px}.nav.small .navbtn{min-height:36px;padding:0 12px;font-size:14px}
+.nav.onbar{margin-top:6px}.nav.onbar .navbtn{background:#fff;color:#1a73e8!important;min-height:38px}
+.leaflet-popup-content .navbtn{color:#fff!important}
