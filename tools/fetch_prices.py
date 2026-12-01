@@ -59,6 +59,11 @@ def num(s):
         return None
 
 
+def nice_name(s):
+    s = s.strip()
+    return s if len(s) <= 4 else s.title()  # BP, AVIA, GALP zůstanou velkými písmeny
+
+
 route = json.load(open(ROUTE))  # [lat, lon, km, ele]
 
 
@@ -90,6 +95,9 @@ print('klíče první stanice:', ', '.join(items[0].keys()), file=sys.stderr)
 # --- přiřazení k trase ---
 out = []
 for it in items:
+    # „R“ = prodej jen pro členy (družstva, firemní stanice) -> pro nás nepoužitelné
+    if norm(str(field(it, 'tipo venta'))) == 'r':
+        continue
     lat = num(field(it, 'latitud'))
     lon = num(field(it, 'longitud'))
     if lat is None or lon is None:
@@ -108,7 +116,7 @@ for it in items:
     pd = num(field(it, 'precio gasoleo a'))
     out.append({
         'id': str(field(it, 'ideess')),
-        'n': str(field(it, 'rotulo')).strip().title(),
+        'n': nice_name(str(field(it, 'rotulo'))),
         'a': ', '.join(x for x in [str(field(it, 'direccion')).strip().title(), str(field(it, 'localidad')).strip().title()] if x),
         'h': str(field(it, 'horario')).strip(),
         'lat': round(lat, 5), 'lon': round(lon, 5),
