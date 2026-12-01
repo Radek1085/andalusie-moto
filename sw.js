@@ -1,5 +1,5 @@
 // Offline cache for the app itself (map tiles are not cached: they load online).
-const CACHE = 'andalusie-v4';
+const CACHE = 'andalusie-v5';
 const SHELL = ['./', 'index.html', 'style.css', 'app.js', 'manifest.webmanifest',
   'vendor/leaflet/leaflet.js', 'vendor/leaflet/leaflet.css',
   'data/route.json', 'data/pois.json', 'icons/icon-192.png', 'icons/icon-512.png'];

@@ -3,6 +3,12 @@
   const $ = id => document.getElementById(id);
   const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const fmt = (n, d = 0) => n.toLocaleString('cs', { minimumFractionDigits: d, maximumFractionDigits: d });
+  let lastPos = null; // poslední GPS poloha [lat, lon], když je GPS zapnutá
+  const navUrls = (lat, lon) => ({
+    mapy: `https://mapy.com/fnc/v1/route?mapset=traffic&end=${lon},${lat}${lastPos ? `&start=${lastPos[1]},${lastPos[0]}` : ''}&routeType=car_fast&navigate=true`,
+    google: `https://www.google.com/maps/dir/?api=1&destination=${lat},${lon}&travelmode=driving&dir_action=navigate`
+  });
+  const navHTML = (lat, lon, cls = 'nav') => { const u = navUrls(lat, lon); return `<div class="${cls}"><span>Navigovat:</span><a class="navbtn" href="${u.mapy}" target="_blank" rel="noopener">Mapy.com</a><a class="navbtn" href="${u.google}" target="_blank" rel="noopener">Google</a></div>`; };
   const kmTxt = d => d < 1 ? fmt(Math.max(50, Math.round(d * 20) * 50)) + ' m' : fmt(d, 0) + ' km';
 
   const [T, POIS] = await Promise.all([
@@ -99,7 +105,7 @@
 
   /* ---------- detail ---------- */
   const det = $('detail');
-  const mapsLinks = (lat, lon) => `<div class="links"><a href="https://mapy.com/cs/zakladni?x=${lon}&y=${lat}&z=15&source=coor&id=${lon}%2C${lat}" target="_blank" rel="noopener">Otevřít v Mapy.com</a><a href="https://www.google.com/maps/search/?api=1&query=${lat},${lon}" target="_blank" rel="noopener">Google Maps</a><a class="sv" href="https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=${lat},${lon}" target="_blank" rel="noopener">Street View</a></div>`;
+  const mapsLinks = (lat, lon) => navHTML(lat, lon) + `<div class="links"><a href="https://mapy.com/cs/zakladni?x=${lon}&y=${lat}&z=15&source=coor&id=${lon}%2C${lat}" target="_blank" rel="noopener">Zobrazit v Mapy.com</a><a href="https://www.google.com/maps/search/?api=1&query=${lat},${lon}" target="_blank" rel="noopener">Zobrazit v Google Maps</a><a class="sv" href="https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=${lat},${lon}" target="_blank" rel="noopener">Street View</a></div>`;
   const nearby = (km, skip, ahead) => POIS.map((p, i) => ({ p, i, d: p.km - km }))
     .filter(o => o.i !== skip && (ahead ? o.d > 0.2 && o.d <= 80 : Math.abs(o.d) <= 40))
     .sort((a, b) => ahead ? a.d - b.d : Math.abs(a.d) - Math.abs(b.d)).slice(0, 4);
@@ -174,7 +180,7 @@
   document.addEventListener('visibilitychange', () => { if (watchId != null && document.visibilityState === 'visible') keepAwake(); });
   function stopGps() {
     if (watchId != null) navigator.geolocation.clearWatch(watchId);
-    watchId = null; gpsKm = null; lastIdx = null;
+    watchId = null; gpsKm = null; lastIdx = null; lastPos = null;
     if (wake) { wake.release().catch(() => {}); wake = null; }
     me && me.remove(); acc && acc.remove(); me = acc = null;
     gpsBtn.setAttribute('aria-pressed', 'false'); gpsBtn.textContent = 'Moje poloha';
@@ -196,6 +202,7 @@
   }
   function onPos(pos) {
     const { latitude: lat, longitude: lon, accuracy, speed } = pos.coords;
+    lastPos = [lat, lon];
     if (!me) {
       me = L.marker([lat, lon], { icon: L.divIcon({ className: '', html: '<div class="gpsdot"></div>', iconSize: [18, 18], iconAnchor: [9, 9] }), interactive: false, zIndexOffset: 1000 }).addTo(map);
       acc = L.circle([lat, lon], { radius: accuracy, color: '#1a73e8', weight: 1, fillOpacity: .12, interactive: false }).addTo(map);
@@ -222,7 +229,7 @@
       <div><div class="v">${fmt(total - km, 0)} km</div><div class="l">do cíle</div></div>
       ${speed != null && !isNaN(speed) ? `<div><div class="v">${fmt(speed * 3.6)} km/h</div><div class="l">rychlost</div></div>` : ''}
       <div class="wide">${next ? `Další zajímavost: <button data-poi="${next.i}" style="all:unset;cursor:pointer;font-weight:700;text-decoration:underline">${esc(next.p.n)}</button> za ${kmTxt(next.d)}` : 'Žádná další zajímavost v příštích 80 km.'} · přesnost GPS ±${fmt(accuracy)} m</div>
-      ${(() => { const f = nextFuel(km); return f ? `<div class="wide">Další benzinka: <b>${esc(f.n || 'bez názvu')}</b> za ${kmTxt(f.km - km)}${f.off >= 0.3 ? ' (' + fmt(f.off, 1) + ' km od trasy)' : ''}</div>` : ''; })()}`;
+      ${(() => { const f = nextFuel(km); return f ? `<div class="wide">Další benzinka: <b>${esc(f.n || 'bez názvu')}</b> za ${kmTxt(f.km - km)}${f.off >= 0.3 ? ' (' + fmt(f.off, 1) + ' km od trasy)' : ''}${navHTML(f.lat, f.lon, 'nav onbar')}</div>` : ''; })()}`;
     if (follow) firstFix ? map.setView([lat, lon], Math.max(map.getZoom(), 13)) : map.panTo([lat, lon], { animate: true });
     firstFix = false;
     drawProf();
@@ -238,6 +245,7 @@
       return `<div class="osmpop"><b>${esc(name)}</b><div class="m">${esc(kind)}${x.b && x.b !== x.n ? ' · ' + esc(x.b) : ''}</div>
         <div class="m">km ${fmt(x.km, 0)} trasy · ${x.off < 0.1 ? 'přímo u trasy' : fmt(x.off, 1) + ' km od trasy'}</div>
         ${x.h ? `<div class="m">Otevřeno: ${esc(x.h)}</div>` : '<div class="m">Otevírací doba neuvedena</div>'}
+        ${navHTML(x.lat, x.lon, 'nav small')}
         <div style="margin-top:6px"><a href="https://mapy.com/cs/zakladni?x=${x.lon}&y=${x.lat}&z=17&source=coor&id=${x.lon}%2C${x.lat}" target="_blank" rel="noopener">Mapy.com</a><a href="https://www.google.com/maps/search/?api=1&query=${x.lat},${x.lon}" target="_blank" rel="noopener">Google Maps</a></div></div>`;
     };
     const mk = (x, color, r) => L.circleMarker([x.lat, x.lon], { renderer: canvas, radius: r, color: '#fff', weight: 2, fillColor: color, fillOpacity: 1 }).bindPopup(() => pop(x));
