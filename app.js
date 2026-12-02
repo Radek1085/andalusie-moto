@@ -22,7 +22,8 @@
   const ARRIVE = '2027-02-13';
   const addDays = (iso, n) => { const d = new Date(iso + 'T12:00:00Z'); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); };
   const czDate = iso => { const d = new Date(iso + 'T12:00:00Z'); return ['ne', 'po', 'út', 'st', 'čt', 'pá', 'so'][d.getUTCDay()] + ' ' + d.getUTCDate() + '. ' + (d.getUTCMonth() + 1) + '.'; };
-  const bookingUrl = (q, cin, cheap) => `https://www.booking.com/searchresults.cs.html?ss=${encodeURIComponent(q)}` + (cin ? `&checkin=${cin}&checkout=${addDays(cin, 1)}` : '') + (cheap ? '&order=price' : '');
+  // standardní tvar vyhledávání Booking.com (searchresults.html + lang); počet osob musí být uveden, jinak Booking parametry občas zahodí
+  const bookingUrl = (q, cin, cheap) => `https://www.booking.com/searchresults.html?ss=${encodeURIComponent(q)}&lang=cs&group_adults=2&no_rooms=1&group_children=0` + (cin ? `&checkin=${cin}&checkout=${addDays(cin, 1)}` : '') + (cheap ? '&order=price' : '');
   const TOWN = { 'Málaga': [36.7213, -4.4214], 'Ronda': [36.7406, -5.1661], 'Vejer de la Frontera': [36.2523, -5.9662], 'Granada': [37.1773, -3.5986] };
   const kmTxt = d => d < 1 ? fmt(Math.max(50, Math.round(d * 20) * 50)) + ' m' : fmt(d, 0) + ' km';
 
