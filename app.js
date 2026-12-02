@@ -9,6 +9,15 @@
     google: `https://www.google.com/maps/dir/?api=1&destination=${lat},${lon}&travelmode=driving&dir_action=navigate`
   });
   const navHTML = (lat, lon, cls = 'nav') => { const u = navUrls(lat, lon); return `<div class="${cls}"><span>Navigovat:</span><a class="navbtn" href="${u.mapy}" target="_blank" rel="noopener">Mapy.com</a><a class="navbtn" href="${u.google}" target="_blank" rel="noopener">Google</a></div>`; };
+  // otevírací doba po česku: španělské zkratky z MITECO (L-D) i formát OpenStreetMap (Mo-Su)
+  const DAYS = { L: 'Po', M: 'Út', X: 'St', J: 'Čt', V: 'Pá', S: 'So', D: 'Ne', Mo: 'Po', Tu: 'Út', We: 'St', Th: 'Čt', Fr: 'Pá', Sa: 'So', Su: 'Ne', PH: 'svátky' };
+  const hoursCz = h => String(h).trim()
+    .replace(/^24\/7$/, 'nonstop')
+    .replace(/\b24H\b/gi, 'nonstop')
+    .replace(/\b00:00-23:59\b/g, 'nonstop')
+    .replace(/\b(Mo|Tu|We|Th|Fr|Sa|Su|PH|[LMXJVSD])\b/g, d => DAYS[d])
+    .replace(/\boff\b/g, 'zavřeno')
+    .replace(/;\s*/g, '; ');
   const kmTxt = d => d < 1 ? fmt(Math.max(50, Math.round(d * 20) * 50)) + ' m' : fmt(d, 0) + ' km';
 
   const [T, POIS] = await Promise.all([
@@ -257,7 +266,7 @@
       return `<div class="osmpop"><b>${esc(name)}</b><div class="m">${esc(kind)}${x.b && x.b !== x.n ? ' · ' + esc(x.b) : ''}</div>
         <div class="m">km ${fmt(x.km, 0)} trasy · ${x.off < 0.1 ? 'přímo u trasy' : fmt(x.off, 1) + ' km od trasy'}</div>
         ${x.a ? `<div class="m">${esc(x.a)}</div>` : ''}
-        ${x.h ? `<div class="m">Otevřeno: ${esc(x.h)}</div>` : '<div class="m">Otevírací doba neuvedena</div>'}
+        ${x.h ? `<div class="m">Otevřeno: ${esc(hoursCz(x.h))}</div>` : '<div class="m">Otevírací doba neuvedena</div>'}
         ${x.p95 || x.p98 || x.pd ? `<div class="prices"><span>95<b>${eur(x.p95)}</b></span><span>98<b>${eur(x.p98)}</b></span><span>nafta<b>${eur(x.pd)}</b></span></div><div class="m">Ceny k ${esc(PRICES.fecha)}</div>` : ''}
         ${navHTML(x.lat, x.lon, 'nav small')}
         <div style="margin-top:6px"><a href="https://mapy.com/cs/zakladni?x=${x.lon}&y=${x.lat}&z=17&source=coor&id=${x.lon}%2C${x.lat}" target="_blank" rel="noopener">Mapy.com</a><a href="https://www.google.com/maps/search/?api=1&query=${x.lat},${x.lon}" target="_blank" rel="noopener">Google Maps</a></div></div>`;
