@@ -68,3 +68,8 @@ h1{font-size:clamp(26px,6vw,40px)}h2{font-size:24px}h3{font-size:19px}
 .dot.stay{background:#1d4ed8;border-radius:1px;transform:rotate(45deg) scale(.85)}
 .staylink{display:inline-block;margin:0 0 6px 4px;font-weight:600;font-size:14px;color:#1d4ed8}
 .navbtn.stay{background:#1d4ed8}
+.stayfilter{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;padding:10px max(4vw,16px);background:var(--card);border-bottom:1px solid var(--line)}
+.sflabel{font-weight:700;color:#1d4ed8}
+.chip.sm{height:38px;padding:0 12px;font-size:14px}
+.chip.sm[aria-pressed=true]{background:#1d4ed8;border-color:#1d4ed8;color:#fff}
+.sfcount{font-size:13px;color:var(--mut);margin-left:auto}

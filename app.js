@@ -18,7 +18,12 @@
     .replace(/\b(Mo|Tu|We|Th|Fr|Sa|Su|PH|[LMXJVSD])\b/g, d => DAYS[d])
     .replace(/\boff\b/g, 'zavřeno')
     .replace(/;\s*/g, '; ');
-  const bookingUrl = q => `https://www.booking.com/searchresults.cs.html?ss=${encodeURIComponent(q)}`;
+  // termín cesty: přílet 13. 2. (noc v Málaze), 5 etap, odlet 19. 2.
+  const ARRIVE = '2027-02-13';
+  const addDays = (iso, n) => { const d = new Date(iso + 'T12:00:00Z'); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); };
+  const czDate = iso => { const d = new Date(iso + 'T12:00:00Z'); return ['ne', 'po', 'út', 'st', 'čt', 'pá', 'so'][d.getUTCDay()] + ' ' + d.getUTCDate() + '. ' + (d.getUTCMonth() + 1) + '.'; };
+  const bookingUrl = (q, cin) => `https://www.booking.com/searchresults.cs.html?ss=${encodeURIComponent(q)}` + (cin ? `&checkin=${cin}&checkout=${addDays(cin, 1)}` : '');
+  const TOWN = { 'Málaga': [36.7213, -4.4214], 'Ronda': [36.7406, -5.1661], 'Vejer de la Frontera': [36.2523, -5.9662], 'Granada': [37.1773, -3.5986] };
   const kmTxt = d => d < 1 ? fmt(Math.max(50, Math.round(d * 20) * 50)) + ' m' : fmt(d, 0) + ' km';
 
   const [T, POIS] = await Promise.all([
@@ -179,11 +184,13 @@
   }
   const list = $('list');
   function renderList() {
-    list.innerHTML = STAGES.map((s, si) => {
+    const arrival = stage <= 0 ? `<h3>Příjezd<span>${czDate(ARRIVE)} · noc v Málaze</span></h3><a class="staylink" href="${bookingUrl('Málaga, Andalucía, Spain', ARRIVE)}" target="_blank" rel="noopener">Ubytování v Málaze ${czDate(ARRIVE)} na Booking.com</a>` : '';
+    list.innerHTML = arrival + STAGES.map((s, si) => {
       if (stage >= 0 && si !== stage) return '';
+      const night = addDays(ARRIVE, si + 1);
       const items = POIS.map((p, i) => ({ p, i })).filter(o => stageOf(o.p.km) === si);
-      return `<h3><i style="width:12px;height:12px;border-radius:50%;background:${s.c};display:inline-block"></i>${s.n}<span>${esc(s.t)} · ${Math.round(Math.min(s.b, total) - s.a)} km</span></h3>` +
-        `<a class="staylink" href="${bookingUrl(s.stay + ', Andalucía, Spain')}" target="_blank" rel="noopener">Ubytování ${esc(s.stayIn)} na Booking.com</a>` +
+      return `<h3><i style="width:12px;height:12px;border-radius:50%;background:${s.c};display:inline-block"></i>${s.n} · ${czDate(night)}<span>${esc(s.t)} · ${Math.round(Math.min(s.b, total) - s.a)} km</span></h3>` +
+        `<a class="staylink" href="${bookingUrl(s.stay + ', Andalucía, Spain', night)}" target="_blank" rel="noopener">Ubytování ${esc(s.stayIn)} ${czDate(night)} na Booking.com</a>` +
         items.map(o => `<button data-poi="${o.i}"><span class="km">km ${o.p.km}</span><span>${esc(o.p.n)}</span><span class="off">${o.p.off < 1 ? '' : esc(fmt(o.p.off, 1)) + ' km bokem'}</span></button>`).join('');
     }).join('');
     markList();
@@ -263,6 +270,10 @@
     const SHOPT = { supermarket: 'supermarket', convenience: 'večerka', grocery: 'potraviny', greengrocer: 'zelenina a ovoce', bakery: 'pekárna' };
     const canvas = L.canvas({ padding: .5 });
     const STAYT = { hotel: 'hotel', motel: 'motel', hostel: 'hostel', guest_house: 'penzion', apartment: 'apartmán', chalet: 'chata', camp_site: 'kemp' };
+    // noci, které připadají v úvahu pro ubytování (do 6 km od města, kde se podle plánu spí)
+    const NIGHTS = [{ d: ARRIVE, town: 'Málaga' }, ...STAGES.map((s, i) => ({ d: addDays(ARRIVE, i + 1), town: s.stay }))];
+    const nearTown = (x, km = 6) => Object.entries(TOWN).filter(([, c]) => distM(x.lat, x.lon, c[0], c[1]) <= km * 1000).map(([t]) => t);
+    const nightsNear = x => { const ts = nearTown(x); return NIGHTS.filter(n => ts.includes(n.town)).map(n => n.d); };
     const popStay = x => {
       const name = x.n || 'Ubytování bez názvu';
       const stars = /^[1-5]/.test(x.st || '') ? ' · ' + '★'.repeat(parseInt(x.st, 10)) : '';
@@ -270,7 +281,7 @@
       return `<div class="osmpop"><b>${esc(name)}</b><div class="m">${esc(STAYT[x.s] || 'ubytování')}${stars}${x.c ? ' · ' + esc(x.c) : ''}</div>
         <div class="m">km ${fmt(x.km, 0)} trasy · ${x.off < 0.1 ? 'přímo u trasy' : fmt(x.off, 1) + ' km od trasy'}</div>
         ${x.ph ? `<div class="m">Telefon: <a href="tel:${esc(x.ph.replace(/[^+\d]/g, ''))}">${esc(x.ph)}</a></div>` : ''}
-        ${q ? `<div class="nav small"><span>Ceny a volno:</span><a class="navbtn stay" href="${bookingUrl(q)}" target="_blank" rel="noopener">Booking.com</a><a class="navbtn stay" href="https://www.google.com/search?q=${encodeURIComponent(q + ' hotel')}" target="_blank" rel="noopener">Google</a></div>` : ''}
+        ${q ? (() => { const ns = nightsNear(x); return `<div class="nav small"><span>Booking.com:</span>${ns.length ? ns.map(n => `<a class="navbtn stay" href="${bookingUrl(q, n)}" target="_blank" rel="noopener">${czDate(n)}</a>`).join('') : `<a class="navbtn stay" href="${bookingUrl(q)}" target="_blank" rel="noopener">ceny a volno</a>`}<a class="navbtn stay" href="https://www.google.com/search?q=${encodeURIComponent(q + ' hotel')}" target="_blank" rel="noopener">Google</a></div>`; })() : ''}
         ${x.w && /^https?:\/\//.test(x.w) ? `<div class="m" style="margin-top:6px"><a href="${esc(x.w)}" target="_blank" rel="noopener">Web ubytování</a></div>` : ''}
         ${navHTML(x.lat, x.lon, 'nav small')}</div>`;
     };
@@ -314,7 +325,26 @@
     const fuelLayer = L.layerGroup(FUEL.map(x => L.circleMarker([x.lat, x.lon], { renderer: canvas, radius: 6, color: '#111', weight: 2, fillColor: fuelColor(x), fillOpacity: 1 }).bindPopup(() => pop(x))));
     const shopLayer = L.layerGroup(OSM ? OSM.items.filter(x => x.t === 'shop').map(mkShop) : []);
     const stays = OSM ? OSM.items.filter(x => x.t === 'stay') : [];
-    const stayLayer = L.layerGroup(stays.map(mkStay));
+    const stayLayer = L.layerGroup();
+    const STAYG = { hotel: ['hotel', 'motel'], pen: ['guest_house', 'hostel'], apt: ['apartment', 'chalet'], camp: ['camp_site'] };
+    let sf = { hotel: true, pen: true, apt: false, camp: false, ends: true };
+    try { Object.assign(sf, JSON.parse(localStorage.getItem('stayFilter') || '{}')); } catch (e) {}
+    const stayMarkers = stays.map(x => [x, mkStay(x)]);
+    const sfBar = $('stayfilter');
+    function applyStayFilter() {
+      const types = Object.entries(STAYG).filter(([k]) => sf[k]).flatMap(([, v]) => v);
+      stayLayer.clearLayers();
+      let n = 0;
+      for (const [x, m] of stayMarkers) {
+        if (!x.n || !types.includes(x.s) || (sf.ends && !nearTown(x).length)) continue;
+        stayLayer.addLayer(m); n++;
+      }
+      sfBar.querySelectorAll('[data-f]').forEach(b => b.setAttribute('aria-pressed', String(!!sf[b.dataset.f])));
+      $('sfcount').textContent = `Zobrazeno ${n} z ${stays.length}`;
+      try { localStorage.setItem('stayFilter', JSON.stringify(sf)); } catch (e) {}
+    }
+    sfBar.addEventListener('click', e => { const b = e.target.closest('[data-f]'); if (b) { sf[b.dataset.f] = !sf[b.dataset.f]; applyStayFilter(); } });
+    applyStayFilter();
     if (!stays.length) $('stayLabel').hidden = true;
     const box = $('poitoggle'); box.hidden = false;
     const bind = (id, layer, key) => {
@@ -329,6 +359,8 @@
     bind('showFuel', fuelLayer, 'showFuel');
     bind('showShop', shopLayer, 'showShop');
     bind('showStay', stayLayer, 'showStay');
+    const syncSf = () => { sfBar.hidden = !$('showStay').checked; };
+    $('showStay').addEventListener('change', syncSf); syncSf();
     const nShops = OSM ? OSM.items.filter(x => x.t === 'shop').length : 0;
     $('osmnote').textContent = (PRICES ? `Benzinky a ceny paliv: MITECO (Geoportal de Gasolineras), ceny k ${PRICES.fecha}, ${FUEL.length} stanic do 2 km od trasy. Barva podle ceny 95: zelená nejlevnější třetina, oranžová střední, červená nejdražší; potraviny jsou žluté čtverečky. ` : '') +
       (OSM ? `Obchody${PRICES ? '' : ' a benzinky'}: OpenStreetMap, stav k ${OSM.generated} (${nShops} obchodů do 1 km${stays.length ? ` a ${stays.length} ubytování do 2 km` : ''} od trasy). ` : '') + `Otevírací doby nemusí být aktuální, v únoru mají zvlášť menší obchody ve vesnicích kratší otevírací dobu a siestu.`;
