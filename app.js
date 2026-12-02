@@ -278,11 +278,11 @@
     const popStay = x => {
       const name = x.n || 'Ubytování bez názvu';
       const stars = /^[1-5]/.test(x.st || '') ? ' · ' + '★'.repeat(parseInt(x.st, 10)) : '';
-      const q = x.n ? x.n + (x.c ? ', ' + x.c : '') : '';
+      const q = x.n ? x.n + (x.c ? ', ' + x.c : '') + ', Andalucía, Spain' : '';
       return `<div class="osmpop"><b>${esc(name)}</b><div class="m">${esc(STAYT[x.s] || 'ubytování')}${stars}${x.c ? ' · ' + esc(x.c) : ''}</div>
         <div class="m">km ${fmt(x.km, 0)} trasy · ${x.off < 0.1 ? 'přímo u trasy' : fmt(x.off, 1) + ' km od trasy'}</div>
         ${x.ph ? `<div class="m">Telefon: <a href="tel:${esc(x.ph.replace(/[^+\d]/g, ''))}">${esc(x.ph)}</a></div>` : ''}
-        ${q ? (() => { const ns = nightsNear(x); return `<div class="nav small"><span>Booking.com:</span>${ns.length ? ns.map(n => `<a class="navbtn stay" href="${bookingUrl(q, n)}" target="_blank" rel="noopener">${czDate(n)}</a>`).join('') : `<a class="navbtn stay" href="${bookingUrl(q)}" target="_blank" rel="noopener">ceny a volno</a>`}<a class="navbtn stay" href="https://www.google.com/search?q=${encodeURIComponent(q + ' hotel')}" target="_blank" rel="noopener">Google</a></div>`; })() : ''}
+        ${q ? (() => { let ns = nightsNear(x); if (!ns.length) { const si = Math.max(0, stageOf(x.km)); ns = [addDays(ARRIVE, si + 1)]; } return `<div class="nav small"><span>Booking.com:</span>${ns.map(n => `<a class="navbtn stay" href="${bookingUrl(q, n)}" target="_blank" rel="noopener">${czDate(n)}</a>`).join('')}<a class="navbtn stay" href="https://www.google.com/search?q=${encodeURIComponent(q + ' hotel')}" target="_blank" rel="noopener">Google</a></div>`; })() : ''}
         ${x.w && /^https?:\/\//.test(x.w) ? `<div class="m" style="margin-top:6px"><a href="${esc(x.w)}" target="_blank" rel="noopener">Web ubytování</a></div>` : ''}
         ${navHTML(x.lat, x.lon, 'nav small')}</div>`;
     };
