@@ -22,8 +22,9 @@
   const ARRIVE = '2027-02-13';
   const addDays = (iso, n) => { const d = new Date(iso + 'T12:00:00Z'); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); };
   const czDate = iso => { const d = new Date(iso + 'T12:00:00Z'); return ['ne', 'po', 'út', 'st', 'čt', 'pá', 'so'][d.getUTCDay()] + ' ' + d.getUTCDate() + '. ' + (d.getUTCMonth() + 1) + '.'; };
-  // standardní tvar vyhledávání Booking.com (searchresults.html + lang); počet osob musí být uveden, jinak Booking parametry občas zahodí
-  const bookingUrl = (q, cin, cheap) => `https://www.booking.com/searchresults.html?ss=${encodeURIComponent(q)}&lang=cs&group_adults=2&no_rooms=1&group_children=0` + (cin ? `&checkin=${cin}&checkout=${addDays(cin, 1)}` : '') + (cheap ? '&order=price' : '');
+  // Kayak: hledání ubytování ve městě podle ID města (z kayak.com), seřazené od nejlevnějšího
+  const KAYAK = { 'Málaga': 'Malaga,Andalusia,Spain-c5309', 'Ronda': 'Ronda,Andalusia,Spain-c26570', 'Vejer de la Frontera': 'Vejer-de-la-Frontera,Andalusia,Spain-c59501', 'Granada': 'Granada,Andalusia,Spain-c27138' };
+  const kayakUrl = (town, cin) => `https://www.cz.kayak.com/hotels/${KAYAK[town]}/${cin}/${addDays(cin, 1)}/2adults?sort=price_a`;
   const TOWN = { 'Málaga': [36.7213, -4.4214], 'Ronda': [36.7406, -5.1661], 'Vejer de la Frontera': [36.2523, -5.9662], 'Granada': [37.1773, -3.5986] };
   const kmTxt = d => d < 1 ? fmt(Math.max(50, Math.round(d * 20) * 50)) + ' m' : fmt(d, 0) + ' km';
 
@@ -185,13 +186,13 @@
   }
   const list = $('list');
   function renderList() {
-    const arrival = stage <= 0 ? `<h3>Příjezd<span>${czDate(ARRIVE)} · noc v Málaze</span></h3><a class="staylink" href="${bookingUrl('Málaga, Andalucía, Spain', ARRIVE, true)}" target="_blank" rel="noopener">Ubytování v Málaze ${czDate(ARRIVE)} na Booking.com (od nejlevnějšího)</a>` : '';
+    const arrival = stage <= 0 ? `<h3>Příjezd<span>${czDate(ARRIVE)} · noc v Málaze</span></h3><a class="staylink" href="${kayakUrl('Málaga', ARRIVE)}" target="_blank" rel="noopener">Ubytování v Málaze ${czDate(ARRIVE)} na Kayaku (od nejlevnějšího)</a>` : '';
     list.innerHTML = arrival + STAGES.map((s, si) => {
       if (stage >= 0 && si !== stage) return '';
       const night = addDays(ARRIVE, si + 1);
       const items = POIS.map((p, i) => ({ p, i })).filter(o => stageOf(o.p.km) === si);
       return `<h3><i style="width:12px;height:12px;border-radius:50%;background:${s.c};display:inline-block"></i>${s.n} · ${czDate(night)}<span>${esc(s.t)} · ${Math.round(Math.min(s.b, total) - s.a)} km</span></h3>` +
-        `<a class="staylink" href="${bookingUrl(s.stay + ', Andalucía, Spain', night, true)}" target="_blank" rel="noopener">Ubytování ${esc(s.stayIn)} ${czDate(night)} na Booking.com (od nejlevnějšího)</a>` +
+        `<a class="staylink" href="${kayakUrl(s.stay, night)}" target="_blank" rel="noopener">Ubytování ${esc(s.stayIn)} ${czDate(night)} na Kayaku (od nejlevnějšího)</a>` +
         items.map(o => `<button data-poi="${o.i}"><span class="km">km ${o.p.km}</span><span>${esc(o.p.n)}</span><span class="off">${o.p.off < 1 ? '' : esc(fmt(o.p.off, 1)) + ' km bokem'}</span></button>`).join('');
     }).join('');
     markList();
@@ -278,11 +279,12 @@
     const popStay = x => {
       const name = x.n || 'Ubytování bez názvu';
       const stars = /^[1-5]/.test(x.st || '') ? ' · ' + '★'.repeat(parseInt(x.st, 10)) : '';
-      const q = x.n ? x.n + (x.c ? ', ' + x.c : '') + ', Andalucía, Spain' : '';
+      const q = x.n ? x.n + (x.c ? ', ' + x.c : '') : '';
       return `<div class="osmpop"><b>${esc(name)}</b><div class="m">${esc(STAYT[x.s] || 'ubytování')}${stars}${x.c ? ' · ' + esc(x.c) : ''}</div>
         <div class="m">km ${fmt(x.km, 0)} trasy · ${x.off < 0.1 ? 'přímo u trasy' : fmt(x.off, 1) + ' km od trasy'}</div>
         ${x.ph ? `<div class="m">Telefon: <a href="tel:${esc(x.ph.replace(/[^+\d]/g, ''))}">${esc(x.ph)}</a></div>` : ''}
-        ${q ? (() => { let ns = nightsNear(x); if (!ns.length) { const si = Math.max(0, stageOf(x.km)); ns = [addDays(ARRIVE, si + 1)]; } return `<div class="nav small"><span>Booking.com:</span>${ns.map(n => `<a class="navbtn stay" href="${bookingUrl(q, n)}" target="_blank" rel="noopener">${czDate(n)}</a>`).join('')}<a class="navbtn stay" href="https://www.google.com/search?q=${encodeURIComponent(q + ' hotel')}" target="_blank" rel="noopener">Google</a></div>`; })() : ''}
+        ${(() => { const town = nearTown(x)[0]; const ns = town ? NIGHTS.filter(n => n.town === town).map(n => n.d) : [];
+          return `<div class="nav small"><span>Ceny a volno:</span>${ns.map(n => `<a class="navbtn stay" href="${kayakUrl(town, n)}" target="_blank" rel="noopener">Kayak ${czDate(n)}</a>`).join('')}${q ? `<a class="navbtn stay" href="https://www.google.com/search?q=${encodeURIComponent(q + ' hotel')}" target="_blank" rel="noopener">Google</a>` : ''}</div>${ns.length ? '<div class="m">Kayak ukáže ubytování v celém městě od nejlevnějšího, tento hotel si v něm najdeš podle názvu.</div>' : ''}`; })()}
         ${x.w && /^https?:\/\//.test(x.w) ? `<div class="m" style="margin-top:6px"><a href="${esc(x.w)}" target="_blank" rel="noopener">Web ubytování</a></div>` : ''}
         ${navHTML(x.lat, x.lon, 'nav small')}</div>`;
     };
