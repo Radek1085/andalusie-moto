@@ -9,7 +9,7 @@ Po zveřejnění běží na adrese **https://radek1085.github.io/andalusie-moto/
 - Mapa se skutečným podkladem: turistická mapa s reliéfem (OpenTopoMap), silniční mapa (OpenStreetMap) a satelitní snímky (Esri). Přepínají se tlačítkem vrstev vpravo nahoře.
 - Trasa rozdělená na 5 navržených denních etap a výškový profil. Klepnutím na trasu nebo na profil uvidíš kilometr, výšku a zajímavosti v okolí.
 - **Benzinky a potraviny u trasy** (zaškrtávací políčka v mapě): data z OpenStreetMap, benzinky do 2 km a obchody do 1 km od trasy, s otevírací dobou, pokud je v OSM uvedená. Při zapnuté GPS i v detailu bodu se ukáže další benzinka na trase.
-- **Ceny paliv** u benzinek (Natural 95, 98, nafta) z oficiálních dat španělského ministerstva MITECO, aktualizované 4× denně. Barva benzinky podle ceny 95 (zelená nejlevnější třetina, oranžová, červená); potraviny jsou žluté čtverečky. V GPS liště další benzinka s cenou a nejlevnější 95 v příštích 50 km.
+- **Ceny paliv** u benzinek (Natural 95, 98, nafta) z oficiálních dat španělského ministerstva MITECO, aktualizované každé 2 hodiny. Barva benzinky podle ceny 95 (zelená nejlevnější třetina, oranžová, červená); potraviny jsou žluté čtverečky. V GPS liště další benzinka s cenou a nejlevnější 95 v příštích 50 km.
 - **Ubytování u trasy** (políčko v mapě): hotely, penziony, hostely, apartmány a kempy z OpenStreetMap do 2 km od trasy, s tlačítky pro ceny a volné pokoje na Booking.com a Google. Filtr podle typu (hotely, penziony a hostely, apartmány a chaty, kempy) a „jen v místech přespání“ (do 6 km od Málagy, Rondy, Vejeru a Granady). Odkazy na Booking.com mají rovnou data noci podle termínu cesty 13.–19. 2. 2027 (konstanta `ARRIVE` v `app.js`).
 - 30 zajímavostí s popisem, tipem a odkazy: Wikipedie, andalucia.org, Wikivoyage, oficiální vstupenky, Mapy.com, Google Maps, Street View.
 - **Moje poloha (GPS):** tvoje pozice na mapě, kilometr na trase, vzdálenost od trasy, kilometry do konce etapy a do cíle, nejbližší další zajímavost a rychlost. Když je GPS zapnutá, displej nezhasne.
@@ -38,5 +38,5 @@ GitHub ve veřejných repozitářích **vypíná plánované akce po 60 dnech be
 - `sw.js`, `manifest.webmanifest`, `icons/`: instalace a offline režim
 - `vendor/leaflet/`: knihovna Leaflet 1.9.4 (BSD-2)
 - `.github/workflows/pages.yml`: automatické nasazení na GitHub Pages po každé změně ve větvi `main`
-- `.github/workflows/fuel-prices.yml` a `tools/fetch_prices.py`: ceny paliv z MITECO do `data/fuel.json` (4× denně)
+- `.github/workflows/fuel-prices.yml` a `tools/fetch_prices.py`: ceny paliv z MITECO do `data/fuel.json` (každé 2 hodiny)
 - `.github/workflows/osm-data.yml` a `tools/fetch_osm.py`: stažení benzinek a obchodů z OpenStreetMap do `data/osm.json`; spouští se ručně (Actions → Run workflow) a jednou měsíčně
