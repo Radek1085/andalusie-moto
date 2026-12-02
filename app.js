@@ -22,7 +22,7 @@
   const ARRIVE = '2027-02-13';
   const addDays = (iso, n) => { const d = new Date(iso + 'T12:00:00Z'); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); };
   const czDate = iso => { const d = new Date(iso + 'T12:00:00Z'); return ['ne', 'po', 'út', 'st', 'čt', 'pá', 'so'][d.getUTCDay()] + ' ' + d.getUTCDate() + '. ' + (d.getUTCMonth() + 1) + '.'; };
-  const bookingUrl = (q, cin) => `https://www.booking.com/searchresults.cs.html?ss=${encodeURIComponent(q)}` + (cin ? `&checkin=${cin}&checkout=${addDays(cin, 1)}` : '');
+  const bookingUrl = (q, cin, cheap) => `https://www.booking.com/searchresults.cs.html?ss=${encodeURIComponent(q)}` + (cin ? `&checkin=${cin}&checkout=${addDays(cin, 1)}` : '') + (cheap ? '&order=price' : '');
   const TOWN = { 'Málaga': [36.7213, -4.4214], 'Ronda': [36.7406, -5.1661], 'Vejer de la Frontera': [36.2523, -5.9662], 'Granada': [37.1773, -3.5986] };
   const kmTxt = d => d < 1 ? fmt(Math.max(50, Math.round(d * 20) * 50)) + ' m' : fmt(d, 0) + ' km';
 
@@ -184,13 +184,13 @@
   }
   const list = $('list');
   function renderList() {
-    const arrival = stage <= 0 ? `<h3>Příjezd<span>${czDate(ARRIVE)} · noc v Málaze</span></h3><a class="staylink" href="${bookingUrl('Málaga, Andalucía, Spain', ARRIVE)}" target="_blank" rel="noopener">Ubytování v Málaze ${czDate(ARRIVE)} na Booking.com</a>` : '';
+    const arrival = stage <= 0 ? `<h3>Příjezd<span>${czDate(ARRIVE)} · noc v Málaze</span></h3><a class="staylink" href="${bookingUrl('Málaga, Andalucía, Spain', ARRIVE, true)}" target="_blank" rel="noopener">Ubytování v Málaze ${czDate(ARRIVE)} na Booking.com (od nejlevnějšího)</a>` : '';
     list.innerHTML = arrival + STAGES.map((s, si) => {
       if (stage >= 0 && si !== stage) return '';
       const night = addDays(ARRIVE, si + 1);
       const items = POIS.map((p, i) => ({ p, i })).filter(o => stageOf(o.p.km) === si);
       return `<h3><i style="width:12px;height:12px;border-radius:50%;background:${s.c};display:inline-block"></i>${s.n} · ${czDate(night)}<span>${esc(s.t)} · ${Math.round(Math.min(s.b, total) - s.a)} km</span></h3>` +
-        `<a class="staylink" href="${bookingUrl(s.stay + ', Andalucía, Spain', night)}" target="_blank" rel="noopener">Ubytování ${esc(s.stayIn)} ${czDate(night)} na Booking.com</a>` +
+        `<a class="staylink" href="${bookingUrl(s.stay + ', Andalucía, Spain', night, true)}" target="_blank" rel="noopener">Ubytování ${esc(s.stayIn)} ${czDate(night)} na Booking.com (od nejlevnějšího)</a>` +
         items.map(o => `<button data-poi="${o.i}"><span class="km">km ${o.p.km}</span><span>${esc(o.p.n)}</span><span class="off">${o.p.off < 1 ? '' : esc(fmt(o.p.off, 1)) + ' km bokem'}</span></button>`).join('');
     }).join('');
     markList();
