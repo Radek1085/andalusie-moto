@@ -12,6 +12,7 @@ ROUTE = 'data/route.json'
 OUT = 'data/osm.json'
 FUEL_M = 2000   # benzinky do 2 km od trasy
 SHOP_M = 1000   # obchody do 1 km od trasy
+STAY_M = 2000   # ubytování do 2 km od trasy
 ENDPOINTS = ['https://overpass-api.de/api/interpreter',
              'https://overpass.kumi.systems/api/interpreter',
              'https://overpass.private.coffee/api/interpreter']
@@ -36,6 +37,7 @@ query = f"""[out:json][timeout:240];
 (
   nwr["amenity"="fuel"](around:{FUEL_M},{poly});
   nwr["shop"~"^(supermarket|convenience|grocery|greengrocer|bakery)$"](around:{SHOP_M},{poly});
+  nwr["tourism"~"^(hotel|motel|hostel|guest_house|apartment|chalet|camp_site)$"](around:{STAY_M},{poly});
 );
 out center tags;"""
 
@@ -68,7 +70,7 @@ for el in data.get('elements', []):
     lon = el.get('lon') or el.get('center', {}).get('lon')
     if lat is None:
         continue
-    kind = 'fuel' if tags.get('amenity') == 'fuel' else 'shop'
+    kind = 'fuel' if tags.get('amenity') == 'fuel' else 'stay' if tags.get('tourism') else 'shop'
     key = (kind, round(lat, 4), round(lon, 4))
     if key in seen:
         continue
@@ -84,13 +86,20 @@ for el in data.get('elements', []):
         'lat': round(lat, 5), 'lon': round(lon, 5),
         'n': tags.get('name') or tags.get('brand') or '',
         'b': tags.get('brand', ''),
-        's': tags.get('shop', ''),
+        's': tags.get('shop') or tags.get('tourism', ''),
         'h': tags.get('opening_hours', ''),
         'km': round(route[bi][2], 1),
         'off': round(bd / 1000, 2),
     })
+    if kind == 'stay':
+        items[-1].update({k: v for k, v in {
+            'st': tags.get('stars', ''),
+            'w': tags.get('website') or tags.get('contact:website', ''),
+            'ph': tags.get('phone') or tags.get('contact:phone', ''),
+            'c': tags.get('addr:city', ''),
+        }.items() if v})
 
 items.sort(key=lambda x: (x['km'], x['t']))
 json.dump({'generated': time.strftime('%Y-%m-%d'), 'source': 'OpenStreetMap (ODbL)', 'items': items},
           open(OUT, 'w', encoding='utf-8'), ensure_ascii=False, separators=(',', ':'))
-print(f"benzinky: {sum(i['t'] == 'fuel' for i in items)}, obchody: {sum(i['t'] == 'shop' for i in items)}")
+print(f"benzinky: {sum(i['t'] == 'fuel' for i in items)}, obchody: {sum(i['t'] == 'shop' for i in items)}, ubytování: {sum(i['t'] == 'stay' for i in items)}")
