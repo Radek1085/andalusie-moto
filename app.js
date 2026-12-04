@@ -41,6 +41,9 @@
   const nextFuel = km => FUEL.find(f => f.km > km + 0.1);
   const cheapestAhead = (km, range = 50) => FUEL.filter(f => f.p95 && f.km > km + 0.1 && f.km <= km + range).sort((a, b) => a.p95 - b.p95)[0];
   const eur = v => v ? fmt(v, 3) + ' €' : '–';
+  // stáří cen: datum z MITECO má tvar dd/mm/rrrr hh:mm:ss
+  const priceAgeDays = (() => { const m = PRICES && /^(\d{2})\/(\d{2})\/(\d{4}) (\d{2}):(\d{2})/.exec(PRICES.fecha || ''); if (!m) return null; const t = new Date(+m[3], m[2] - 1, +m[1], +m[4], +m[5]); return (Date.now() - t) / 864e5; })();
+  const ageTxt = () => priceAgeDays != null && priceAgeDays > 1 ? ` – pozor, ceny jsou staré ${fmt(Math.floor(priceAgeDays))} ${priceAgeDays < 5 ? 'dny' : 'dní'}` : '';
   const priceTxt = f => f && f.p95 ? ` · 95: <b>${eur(f.p95)}</b>` : '';
   const P95 = FUEL.map(f => f.p95).filter(Boolean).sort((a, b) => a - b);
   const q = p => P95[Math.floor((P95.length - 1) * p)];
@@ -296,7 +299,7 @@
         <div class="m">km ${fmt(x.km, 0)} trasy · ${x.off < 0.1 ? 'přímo u trasy' : fmt(x.off, 1) + ' km od trasy'}</div>
         ${x.a ? `<div class="m">${esc(x.a)}</div>` : ''}
         ${x.h ? `<div class="m">Otevřeno: ${esc(hoursCz(x.h))}</div>` : '<div class="m">Otevírací doba neuvedena</div>'}
-        ${x.p95 || x.p98 || x.pd ? `<div class="prices"><span>95<b>${eur(x.p95)}</b></span><span>98<b>${eur(x.p98)}</b></span><span>nafta<b>${eur(x.pd)}</b></span></div><div class="m">Ceny k ${esc(PRICES.fecha)}</div>` : ''}
+        ${x.p95 || x.p98 || x.pd ? `<div class="prices"><span>95<b>${eur(x.p95)}</b></span><span>98<b>${eur(x.p98)}</b></span><span>nafta<b>${eur(x.pd)}</b></span></div><div class="m">Ceny k ${esc(PRICES.fecha)}${ageTxt()}</div>` : ''}
         ${navHTML(x.lat, x.lon, 'nav small')}
         <div style="margin-top:6px"><a href="https://mapy.com/cs/zakladni?x=${x.lon}&y=${x.lat}&z=17&source=coor&id=${x.lon}%2C${x.lat}" target="_blank" rel="noopener">Mapy.com</a><a href="https://www.google.com/maps/search/?api=1&query=${x.lat},${x.lon}" target="_blank" rel="noopener">Google Maps</a></div></div>`;
     };
@@ -365,7 +368,7 @@
     const syncSf = () => { sfBar.hidden = !$('showStay').checked; };
     $('showStay').addEventListener('change', syncSf); syncSf();
     const nShops = OSM ? OSM.items.filter(x => x.t === 'shop').length : 0;
-    $('osmnote').textContent = (PRICES ? `Benzinky a ceny paliv: MITECO (Geoportal de Gasolineras), ceny k ${PRICES.fecha}, ${FUEL.length} stanic do 2 km od trasy. Barva podle ceny 95: zelená nejlevnější třetina, oranžová střední, červená nejdražší; potraviny jsou žluté čtverečky. ` : '') +
+    $('osmnote').textContent = (PRICES ? `Benzinky a ceny paliv: MITECO (Geoportal de Gasolineras), ceny k ${PRICES.fecha}${ageTxt()}, ${FUEL.length} stanic do 2 km od trasy. Barva podle ceny 95: zelená nejlevnější třetina, oranžová střední, červená nejdražší; potraviny jsou žluté čtverečky. ` : '') +
       (OSM ? `Obchody${PRICES ? '' : ' a benzinky'}: OpenStreetMap, stav k ${OSM.generated} (${nShops} obchodů do 1 km${stays.length ? ` a ${stays.length} ubytování do 2 km` : ''} od trasy). ` : '') + `Otevírací doby nemusí být aktuální, v únoru mají zvlášť menší obchody ve vesnicích kratší otevírací dobu a siestu.`;
   }
 

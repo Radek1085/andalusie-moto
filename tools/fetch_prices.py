@@ -7,7 +7,9 @@ import json, math, socket, sys, time, unicodedata, urllib.request
 ROUTE = 'data/route.json'
 OUT = 'data/fuel.json'
 MAX_OFF_M = 2000  # stanice do 2 km od trasy
-BASE = 'https://sedeaplicaciones.minetur.gob.es/ServiciosRESTCarburantes/PreciosCarburantes/EstacionesTerrestres/'
+# nová adresa služby a původní jako záloha
+BASES = ['https://energia.serviciosmin.gob.es/ServiciosRESTCarburantes/PreciosCarburantes/EstacionesTerrestres/',
+         'https://sedeaplicaciones.minetur.gob.es/ServiciosRESTCarburantes/PreciosCarburantes/EstacionesTerrestres/']
 PROVINCES = {'11': 'Cádiz', '18': 'Granada', '29': 'Málaga'}
 BBOX = (35.9, -6.4, 37.4, -3.2)  # lat_min, lon_min, lat_max, lon_max (záloha při stahování celé země)
 
@@ -22,17 +24,18 @@ def norm(s):
 
 def get(url):
     last = None
-    for attempt in range(4):
+    for attempt in range(2):
         try:
             req = urllib.request.Request(url, headers={
                 'Accept': 'application/json',
+                'Accept-Language': 'es-ES,es;q=0.9',
                 'User-Agent': 'Mozilla/5.0 (andalusie-moto; github.com/Radek1085/andalusie-moto)'})
             with urllib.request.urlopen(req, timeout=180) as r:
                 return json.loads(r.read().decode('utf-8-sig'))
         except Exception as e:
             last = e
             print(f'{url} pokus {attempt + 1}: {e}', file=sys.stderr)
-            time.sleep(30 * (attempt + 1))
+            time.sleep(20)
     raise RuntimeError(f'nedostupné: {url}: {last}')
 
 
@@ -73,23 +76,37 @@ def dist_m(a, b, c, d):
     return math.hypot(x, y) * 6371000
 
 
-# --- stažení ---
+# --- stažení: postupně servery, u každého provincie, pak celá země ---
+def download(base):
+    items, fecha = [], ''
+    try:
+        for pid, name in PROVINCES.items():
+            payload = get(base + 'FiltroProvincia/' + pid)
+            lst = station_list(payload)
+            fecha = fecha or str(payload.get('Fecha', ''))
+            print(f'{name}: {len(lst)} stanic', file=sys.stderr)
+            items += lst
+    except Exception as e:
+        print(f'Filtr podle provincie selhal ({e}), stahuji celou zemi', file=sys.stderr)
+        payload = get(base)
+        items = station_list(payload)
+        fecha = str(payload.get('Fecha', ''))
+    return items, fecha
+
+
 items, fecha = [], ''
-try:
-    for pid, name in PROVINCES.items():
-        payload = get(BASE + 'FiltroProvincia/' + pid)
-        lst = station_list(payload)
-        fecha = fecha or str(payload.get('Fecha', ''))
-        print(f'{name}: {len(lst)} stanic', file=sys.stderr)
-        items += lst
-except Exception as e:
-    print(f'Filtr podle provincie selhal ({e}), stahuji celou zemi', file=sys.stderr)
-    payload = get(BASE)
-    items = station_list(payload)
-    fecha = str(payload.get('Fecha', ''))
+for base in BASES:
+    try:
+        items, fecha = download(base)
+        print(f'OK: {base}', file=sys.stderr)
+        break
+    except Exception as e:
+        print(f'Server nedostupný: {base}: {e}', file=sys.stderr)
 
 if not items:
-    sys.exit('žádné stanice')
+    # výpadek zdroje není chyba repozitáře: ponechat poslední ceny, nehlásit selhání e-mailem
+    print('::warning::Server ministerstva je nedostupný, ponechávám poslední stažené ceny.')
+    sys.exit(0)
 print('klíče první stanice:', ', '.join(items[0].keys()), file=sys.stderr)
 
 # --- přiřazení k trase ---
